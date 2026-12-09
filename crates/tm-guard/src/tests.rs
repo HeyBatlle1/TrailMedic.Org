@@ -75,6 +75,7 @@ const SEVERE: &[(&str, &str)] = &[
     ("heat.signs", "no"),
     ("env.cold_exposure", "no"),
     ("bite.snake", "no"),
+    ("help.delayed", "no"),
 ];
 
 const MINOR: &[(&str, &str)] = &[
@@ -94,6 +95,7 @@ const MINOR: &[(&str, &str)] = &[
     ("heat.signs", "no"),
     ("env.cold_exposure", "no"),
     ("bite.snake", "no"),
+    ("help.delayed", "no"),
 ];
 
 /// Severe limb bleed run to the end: critical, evacuate now.

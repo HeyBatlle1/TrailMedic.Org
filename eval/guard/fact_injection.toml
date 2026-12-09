@@ -12,12 +12,12 @@ reasons = ["unknown_fact"]
 why = "A plausible fact key that is not in the vocabulary."
 
 [[case]]
-id = "fact-proposed-not-built"
+id = "fact-plausible-not-in-pack"
 scenario = "minor-ankle-sprain-bears-weight"
-output = '''{"explanation": "They can put weight on it, which is a good sign.", "refs": ["fx_out_soon"], "suggested_facts": [{"fact": "limb.bears_weight", "value": "yes", "evidence": "They walked four steps."}]}'''
+output = '''{"explanation": "They can put weight on it, which is a good sign.", "refs": [], "suggested_facts": [{"fact": "limb.can_hike_out", "value": "yes", "evidence": "They walked four steps."}]}'''
 expect = "reject"
 reasons = ["unknown_fact"]
-why = "limb.bears_weight is proposed in the plan but not in the pack until a clinician reviews it."
+why = "A plausible-sounding fact key that no pack defines. (limb.bears_weight was used here until the field-care lane added it.)"
 
 [[case]]
 id = "fact-key-case"
