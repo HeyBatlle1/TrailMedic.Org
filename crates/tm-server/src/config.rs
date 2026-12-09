@@ -39,6 +39,9 @@ pub struct Config {
     /// Hex Ed25519 public key of the pack signer (`TM_PACK_PUBKEY`). Optional: without
     /// it the server still serves packs but cannot replay sessions.
     pub pack_public_key: Option<tm_packs::VerifyingKey>,
+    /// Anthropic API key (`ANTHROPIC_API_KEY`) for `POST /v1/explain`. Optional:
+    /// without it that one route answers 503 `explain_unavailable`.
+    pub anthropic_api_key: Option<Zeroizing<String>>,
 }
 
 impl fmt::Debug for Config {
@@ -52,6 +55,14 @@ impl fmt::Debug for Config {
             .field("bind", &self.bind)
             .field("cors_origins", &self.cors_origins)
             .field("trusted_proxy_hops", &self.trusted_proxy_hops)
+            .field(
+                "anthropic_api_key",
+                &if self.anthropic_api_key.is_some() {
+                    "<set>"
+                } else {
+                    "<unset>"
+                },
+            )
             .finish()
     }
 }
@@ -136,6 +147,10 @@ impl Config {
             None => None,
         };
 
+        let anthropic_api_key = get("ANTHROPIC_API_KEY")
+            .map(|k| Zeroizing::new(k.trim().to_string()))
+            .filter(|k| !k.is_empty());
+
         Ok(Config {
             database_url,
             master_key,
@@ -146,6 +161,7 @@ impl Config {
             cors_origins,
             trusted_proxy_hops,
             pack_public_key,
+            anthropic_api_key,
         })
     }
 }
@@ -206,8 +222,13 @@ mod tests {
 
     #[test]
     fn debug_never_shows_secrets() {
-        let c = load(&base()).unwrap();
+        let mut m = base();
+        m.insert("ANTHROPIC_API_KEY", "test-not-a-real-key-123".into());
+        let c = load(&m).unwrap();
+        assert!(c.anthropic_api_key.is_some());
         let s = format!("{c:?}");
+        assert!(!s.contains("test-not-a-real-key-123"));
+        assert!(s.contains("anthropic_api_key: \"<set>\""));
         assert!(!s.contains("u:p@"));
         assert!(!s.contains(&base64::engine::general_purpose::STANDARD.encode([7u8; 32])));
         assert!(s.contains("<redacted>"));

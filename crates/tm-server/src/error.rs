@@ -30,6 +30,13 @@ pub enum ApiError {
     Crypto(#[from] crate::crypto::CryptoError),
     #[error("internal error: {0}")]
     Internal(&'static str),
+    /// A feature this deployment does not offer right now (503). The code is
+    /// sent to the client as `error`.
+    #[error("unavailable: {0}")]
+    Unavailable(&'static str),
+    /// An upstream service failed (502). The code is sent as `error`.
+    #[error("upstream failed: {0}")]
+    Upstream(&'static str),
 }
 
 impl IntoResponse for ApiError {
@@ -67,6 +74,10 @@ impl IntoResponse for ApiError {
                     json!({ "error": "internal" }),
                 )
             }
+            ApiError::Unavailable(code) => {
+                (StatusCode::SERVICE_UNAVAILABLE, json!({ "error": code }))
+            }
+            ApiError::Upstream(code) => (StatusCode::BAD_GATEWAY, json!({ "error": code })),
             ApiError::Internal(what) => {
                 tracing::error!(kind = "internal", what, "request failed");
                 (

@@ -7,7 +7,8 @@
 //! 3. security headers,
 //! 4. a 15-second timeout,
 //! 5. a body size limit,
-//! 6. a per-IP rate limit (tighter on sign-in routes),
+//! 6. a per-IP rate limit (tighter on sign-in routes and on `/v1/explain`,
+//!    which calls a paid model),
 //! 7. the handler.
 
 use std::net::IpAddr;
@@ -31,7 +32,7 @@ use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
-use crate::{AppState, auth, packs, sync};
+use crate::{AppState, auth, explain, packs, sync};
 
 /// Largest accepted request body. A long field session is a few hundred events.
 pub const MAX_BODY_BYTES: usize = 512 * 1024;
@@ -51,6 +52,8 @@ pub struct HttpConfig {
     pub general: RateLimit,
     /// Passkey and token routes (account creation, sign-in, refresh).
     pub auth: RateLimit,
+    /// `POST /v1/explain`, on top of `general`: each call costs a model request.
+    pub explain: RateLimit,
 }
 
 impl HttpConfig {
@@ -67,6 +70,12 @@ impl HttpConfig {
             // One every 2 seconds, bursts of 10.
             auth: RateLimit {
                 refill: Duration::from_secs(2),
+                burst: 10,
+            },
+            // One every 3 seconds, bursts of 10: a person asks a few questions
+            // in a row, then reads.
+            explain: RateLimit {
+                refill: Duration::from_secs(3),
                 burst: 10,
             },
         }
@@ -200,6 +209,10 @@ pub fn router(state: AppState, cfg: &HttpConfig) -> Router {
         )
         .layer(rate_limit(cfg.auth, hops));
 
+    let explain_routes = Router::new()
+        .route("/v1/explain", post(explain::explain))
+        .layer(rate_limit(cfg.explain, hops));
+
     let app_routes = Router::new()
         .route("/health", get(health))
         .route("/v1/packs/latest", get(packs::latest))
@@ -258,6 +271,7 @@ pub fn router(state: AppState, cfg: &HttpConfig) -> Router {
     };
 
     auth_routes
+        .merge(explain_routes)
         .merge(app_routes)
         .fallback(not_found)
         .with_state(state)

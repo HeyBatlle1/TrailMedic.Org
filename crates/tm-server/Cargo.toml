@@ -6,7 +6,7 @@ license.workspace = true
 repository.workspace = true
 # webauthn-rs 0.6 needs Rust 1.89; the workspace default (1.85) is too old for this crate.
 rust-version = "1.89"
-description = "TrailMedic sync and protocol-pack server. Never makes medical decisions, never calls a model."
+description = "TrailMedic sync and protocol-pack server. Never makes medical decisions; its one model call only explains, behind tm-guard."
 
 [lib]
 path = "src/lib.rs"
@@ -24,6 +24,8 @@ thiserror = { workspace = true }
 # server only verifies compiled packs.
 tm-engine = { workspace = true }
 tm-packs = { path = "../tm-packs", default-features = false }
+# Output checker for /v1/explain: every model answer passes through it.
+tm-guard = { path = "../tm-guard" }
 
 # HTTP
 axum = { version = "0.8", features = ["macros"] }
@@ -33,6 +35,8 @@ tower-http = { version = "0.6", features = ["cors", "limit", "set-header", "trac
 tower_governor = { version = "0.8", default-features = false, features = ["axum"] }
 governor = { version = "0.10", default-features = false, features = ["std", "dashmap", "quanta"] }
 http = "1"
+# Outbound client for the Anthropic Messages API (/v1/explain only).
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 
 # Database
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "time", "json", "migrate", "macros"] }

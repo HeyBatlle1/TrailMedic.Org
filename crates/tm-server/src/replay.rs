@@ -24,14 +24,23 @@ pub enum ReplayError {
     Engine(String),
 }
 
-/// Shaped like the plan's `replay(pack, session) -> View`, over JSON values so
-/// tm-server does not depend on engine types.
+/// Shaped like the plan's `replay(pack, session) -> View`, over JSON values.
 pub trait Replayer: Send + Sync + 'static {
     /// Version string of the engine doing the replay, if there is one.
     fn engine_version(&self) -> Option<&str>;
     /// `pack` is the whole compiled pack document (`{pack, hash, sig, key_id}`),
     /// already hash-checked. `session` is the uploaded Session JSON.
     fn replay(&self, pack: &Value, session: &Value) -> Result<Value, ReplayError>;
+    /// The same replay, keeping the engine's own types: `POST /v1/explain` needs
+    /// the verified pack (for step text) and the authoritative View (for the
+    /// output check). Replayers that cannot provide them report `Unavailable`.
+    fn replay_typed(
+        &self,
+        _pack: &Value,
+        _session: &Value,
+    ) -> Result<(tm_engine::Pack, tm_engine::View), ReplayError> {
+        Err(ReplayError::Unavailable)
+    }
 }
 
 /// Replays sessions with tm-engine against signature-checked packs.
@@ -51,6 +60,15 @@ impl Replayer for EngineReplayer {
     }
 
     fn replay(&self, pack: &Value, session: &Value) -> Result<Value, ReplayError> {
+        let (_, view) = self.replay_typed(pack, session)?;
+        serde_json::to_value(view).map_err(|e| ReplayError::Engine(e.to_string()))
+    }
+
+    fn replay_typed(
+        &self,
+        pack: &Value,
+        session: &Value,
+    ) -> Result<(tm_engine::Pack, tm_engine::View), ReplayError> {
         let bytes = serde_json::to_vec(pack).map_err(|e| ReplayError::Engine(e.to_string()))?;
         let pack =
             tm_packs::load(&bytes, &self.key).map_err(|e| ReplayError::Engine(e.to_string()))?;
@@ -58,7 +76,7 @@ impl Replayer for EngineReplayer {
             .map_err(|e| ReplayError::Engine(e.to_string()))?;
         let view =
             tm_engine::replay(&pack, &session).map_err(|e| ReplayError::Engine(e.to_string()))?;
-        serde_json::to_value(view).map_err(|e| ReplayError::Engine(e.to_string()))
+        Ok((pack, view))
     }
 }
 

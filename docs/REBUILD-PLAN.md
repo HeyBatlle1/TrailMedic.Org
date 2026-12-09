@@ -123,6 +123,44 @@ Open: MedGemma's licence (Health AI Developer Foundations terms) has use limits 
 must be read before shipping it in a product; and photo analysis of a wound is the
 part most likely to draw FDA attention.
 
+**As built (Guard lane).** The API above is unchanged. Where the build differs or adds:
+- `Reason` variants are unit variants except `ForbiddenText { rule }`; no reason ever
+  carries model text. Every check runs and all reasons come back, sorted, once each.
+- Forbidden rules with `protocols = [...]` apply when the *current* step is in one of
+  them; with no current step (session ended), every protocol on the trail counts.
+  Otherwise "never loosen the tourniquet" on a bleed would trip the snakebite rule
+  just because an unsure snake answer queued envenomation.
+- `schema` also covers a fact suggested twice and text-direction control characters;
+  number facts accept a plain decimal; `unsure` is always a legal value.
+- The matcher moved from `tm-eval` into `tm_guard::forbidden` (tm-eval re-exports it);
+  `build.rs` parses and self-tests `eval/forbidden.toml`, so a bad rule fails the build.
+  If the list or a built-in pattern could not load, every answer is rejected.
+- Prompt: `prompts/explain.md`, version `explain-v1` (its first line), logged with
+  each verdict. The user turn is the View as JSON (current step with pack text and the
+  fact it asks with allowed values, last 40 trail steps, severity, evacuate, red flags)
+  plus the question (trimmed, at most 500 characters).
+- `POST /v1/explain` takes `{session, question}` only (no View field), replays on the
+  server, calls `claude-sonnet-5-5` with structured JSON output, `effort: low`,
+  `fallbacks: "default"` (a safety-classifier decline is retried server-side on
+  Anthropic's recommended fallback model; the answer still goes through tm-guard), and
+  returns `{accepted: true, answer}` or `{accepted: false}`. A model refusal or a reply
+  cut off at `max_tokens` is `{accepted: false}`; the API failing or timing out (12 s)
+  is 502 `explain_failed`; no key or no replay engine is 503 `explain_unavailable`. Its
+  own rate limit, one call every 3 s per IP with bursts of 10, sits on top of the
+  general one because each call costs money.
+- MedGemma: `tm_guard::local::LocalExplainer` talks to llama.cpp's
+  `/v1/chat/completions` with the same prompt and the same check; the Pi setup is in
+  `crates/tm-guard/README.md`. No weights are downloaded by the build.
+
+**Privacy (explain).** A question sent with signal goes to Anthropic. What is sent: the
+system prompt; the current step's text, answer labels and the fact it asks about; the
+trail (each step's pack text and its result); severity, evacuation call and red flags;
+and the person's question in their own words. Not sent: account id or tokens, location,
+emergency contacts, the intake's free-text mechanism, or anything else stored for the
+account. The client must ask the person before it sends a question online, every time
+or with a setting they turn on themselves, and say that the text goes to Anthropic. The
+offline MedGemma path keeps everything on the device.
+
 ## Repository layout (rebuild/core)
 
 ```

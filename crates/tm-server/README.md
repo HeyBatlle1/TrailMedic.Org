@@ -7,15 +7,16 @@ TrailMedic's backend. It does two jobs:
 2. **Backs up sessions and emergency contacts** for people who choose to make
    an account, so their history follows them to a new phone.
 
-It does **not** make medical decisions and does **not** call any AI model.
-Every triage decision is made on the phone by `tm-engine`, which works with no
+It does **not** make medical decisions. Its one model call, `POST /v1/explain`,
+only puts the step the engine already chose into plainer words, and every answer
+passes `tm-guard` first (see "Explain" below). Every triage decision is made on the phone by `tm-engine`, which works with no
 signal. If this server is down, unreachable, or deleted, nobody's care changes:
 the phone already has its pack and its engine.
 
-## Why the server never runs a model
+## Why the server never decides with a model
 
 The plan's first principle is "the engine decides; a model never does." A
-model on the server would break all three things that make TrailMedic safe:
+model deciding on the server would break all three things that make TrailMedic safe:
 
 - **No signal in the backcountry.** A decision that needs the server is a
   decision you can't get on a mountain. So decisions can't live here.
@@ -51,6 +52,7 @@ never overrides the phone.
 | PUT | `/v1/contacts/{uuid}` | signed in | upload/replace one emergency contact |
 | GET | `/v1/contacts?since=&limit=` | signed in | contacts changed after a cursor |
 | DELETE | `/v1/contacts/{uuid}` | signed in | delete one contact |
+| POST | `/v1/explain` | signed in | plain-language answer about the current step (see Explain) |
 
 "Signed in" means an `Authorization: Bearer <access token>` header. Nothing
 medical needs an account: someone who never signs up never talks to anything
@@ -241,11 +243,48 @@ the `view` the phone sent. Every field the phone sent must match exactly.
 
 Replay never blocks a sync and never changes what the person sees.
 
+## Explain
+
+`POST /v1/explain` with `{"session": <engine Session>, "question": "..."}`
+(question 1 to 500 characters; no other fields, so a client cannot send a View).
+
+1. The server replays the session with `EngineReplayer` (signature-checked
+   pack) to get the View. Nothing the client says about the View is used.
+2. It builds the prompt with `tm_guard::prompt` from that View, the pack's own
+   step text and the question. System prompt: `prompts/explain.md`.
+3. It calls the Anthropic Messages API (`claude-sonnet-5-5`, structured JSON
+   output, `fallbacks: "default"`), 12 s timeout, behind the `ModelClient`
+   trait so tests use a scripted model.
+4. It runs `tm_guard::check` against the same View and returns
+   `{"accepted": true, "answer": {...}}` or `{"accepted": false}`.
+
+| Status | Body | When |
+|---|---|---|
+| 200 | `{"accepted": true, "answer": ...}` | answer passed the guard |
+| 200 | `{"accepted": false}` | guard rejected it, or the model refused / ran out of tokens |
+| 400 | `bad_request` | bad question, malformed session, unknown pack, session doesn't replay |
+| 401 | `unauthorized` | no or bad access token |
+| 429 | | over the explain rate limit |
+| 502 | `explain_failed` | the API failed or timed out |
+| 503 | `explain_unavailable` | no `ANTHROPIC_API_KEY`, or no `TM_PACK_PUBKEY` (no replay) |
+
+Rejected text is never returned, stored or logged. The log line holds the
+prompt version, model id, accepted or not, and reason codes only.
+
+**What goes to Anthropic:** the system prompt; the current step's text, kind,
+answer labels and the fact it asks about; the trail (each step's text and
+result); severity, evacuation call and red flags; and the question. Not sent:
+the account id, tokens, location, contacts, the intake's mechanism text, or
+anything else stored for the account. The app must ask the person before it
+sends a question (see the plan's Privacy note).
+
 ## Protection
 
 - **Rate limits** per client IP (token bucket): all routes 20/s with bursts of
   120 (a phone coming back into signal uploads its backlog at once); sign-in
-  and account routes one every 2 s with bursts of 10. IPv6 is grouped by /64.
+  and account routes one every 2 s with bursts of 10; `/v1/explain` one every
+  3 s with bursts of 10 on top of that (each call costs a model request).
+  IPv6 is grouped by /64.
   Behind a proxy, set `TM_TRUSTED_PROXY_HOPS`; the client IP is then read from
   the right end of `X-Forwarded-For` (the left end is whatever the client
   claimed).
@@ -272,6 +311,7 @@ Environment only. See `.env.example`.
 | `TM_CORS_ORIGINS` | no | comma list of allowed browser origins |
 | `TM_TRUSTED_PROXY_HOPS` | no | proxies in front that append `X-Forwarded-For` (Railway: 1) |
 | `TM_LOG` | no | log filter, default `info,sqlx=warn,tower_http=warn` |
+| `ANTHROPIC_API_KEY` | no | turns on `/v1/explain`; without it that route answers 503 |
 
 Passkeys are bound to `TM_RP_ID` forever. Changing it later strands every
 existing passkey, so pick the final domain before launch. If the API lives on
@@ -326,6 +366,7 @@ src/crypto.rs        envelope encryption
 src/canonical.rs     canonical JSON
 src/sync.rs          sessions and contacts sync, revision rule, tombstones
 src/replay.rs        Replayer trait, stub, View comparison
+src/explain.rs       /v1/explain, ModelClient trait, Anthropic client
 migrations/          SQL schema
 tests/               HTTP tests (tests/common = harness)
 ```
