@@ -1,22 +1,11 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ChevronLeft, AlertTriangle, LogOut, Cpu, Activity } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { ChevronLeft, AlertTriangle, Settings, Cpu, Activity } from 'lucide-react';
 
 const AppHeader: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, guestMode, logout } = useAuth();
   const isHome = location.pathname === '/';
-
-  const handleSignOut = async () => {
-    try {
-      await logout();
-      navigate('/');
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
-  };
 
   return (
     <header className="bg-gray-900 border-b border-red-800 shadow-md">
@@ -25,7 +14,8 @@ const AppHeader: React.FC = () => {
           {!isHome && (
             <button 
               onClick={() => navigate(-1)} 
-              className="mr-2 text-gray-400 hover:text-white"
+              className="mr-2 p-2 text-gray-400 hover:text-white"
+              aria-label="Back"
             >
               <ChevronLeft size={24} />
             </button>
@@ -50,15 +40,14 @@ const AppHeader: React.FC = () => {
             </span>
           </div>
 
-          {(user || guestMode) && (
-            <button
-              onClick={handleSignOut}
-              className="text-gray-400 hover:text-white"
-              title="Sign Out"
-            >
-              <LogOut size={20} />
-            </button>
-          )}
+          <button
+            onClick={() => navigate('/settings')}
+            className="p-2 text-gray-400 hover:text-white"
+            title="Settings"
+            aria-label="Settings"
+          >
+            <Settings size={22} />
+          </button>
         </div>
       </div>
     </header>

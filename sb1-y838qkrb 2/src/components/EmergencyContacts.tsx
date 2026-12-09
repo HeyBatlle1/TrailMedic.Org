@@ -10,7 +10,7 @@ interface ContactFormData {
 }
 
 const EmergencyContacts: React.FC = () => {
-  const { state, saveContactToDatabase, removeContactFromDatabase } = useAppContext();
+  const { contacts, addContact, removeContact } = useAppContext();
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
@@ -31,7 +31,7 @@ const EmergencyContacts: React.FC = () => {
       setError(null);
       
       try {
-        await saveContactToDatabase({
+        await addContact({
           name: formData.name,
           phone: formData.phone,
           relationship: formData.relationship
@@ -50,7 +50,7 @@ const EmergencyContacts: React.FC = () => {
 
   const handleRemoveContact = async (id: string) => {
     try {
-      await removeContactFromDatabase(id);
+      await removeContact(id);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to remove contact');
     }
@@ -69,11 +69,11 @@ const EmergencyContacts: React.FC = () => {
         </div>
       )}
 
-      {state.emergencyContacts.length === 0 ? (
+      {contacts.length === 0 ? (
         <p className="text-gray-400 text-sm mb-4">No emergency contacts added yet.</p>
       ) : (
         <div className="space-y-3 mb-4">
-          {state.emergencyContacts.map(contact => (
+          {contacts.map(contact => (
             <div 
               key={contact.id} 
               className="flex items-center justify-between bg-gray-700 rounded-lg p-3"
@@ -90,7 +90,8 @@ const EmergencyContacts: React.FC = () => {
               </div>
               <button 
                 onClick={() => handleRemoveContact(contact.id)}
-                className="text-gray-400 hover:text-red-500 transition-colors p-1"
+                className="text-gray-400 hover:text-red-500 transition-colors p-3"
+                aria-label={`Remove ${contact.name}`}
               >
                 <X size={18} />
               </button>
