@@ -1,0 +1,282 @@
+# Choking (severe airway obstruction). Back blows alternated with abdominal thrusts
+# (AHA 2025); back blows with chest thrusts for babies, late pregnancy, or anyone you
+# can't reach around. An "unsure" age goes to the chest-thrust path because that is
+# safe at every age, while abdominal thrusts are not for babies.
+
+[protocol]
+id = "choking"
+title = "Choking"
+version = 1
+entry = "ch_check"
+triggers = ["airway:choking"]
+priority = 1
+
+[[node]]
+id = "ch_check"
+kind = "question"
+asks = "airway.choking"
+level = "lay"
+review = "unreviewed"
+text = "Can they talk, cough or breathe? Or are they choking: no sound, can't cough, maybe holding their throat?"
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.1 Relief of FBAO in Conscious Adult Patients" },
+  { source = "aha-fbao-algo-2025", locator = "Signs of severe obstruction box" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Choking: can't talk, cough or breathe"
+  next = "ch_age"
+  severity = "critical"
+  red_flag = "Choking"
+  [[node.answer]]
+  value = "no"
+  label = "They can cough or talk"
+  next = "ch_cough"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ch_age"
+  severity = "critical"
+  red_flag = "Choking"
+
+[[node]]
+id = "ch_cough"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "assess"
+text = "If they can cough or talk, let them keep coughing hard. Stay with them and watch. If they stop being able to cough, talk or breathe, start this screen again."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.1 rec 3 (mild obstruction: let them cough, watch for severe signs)" },
+  { source = "aha-fbao-algo-2025", locator = "Step 1 (encourage coughing, monitor)" },
+]
+next = "ch_out_mild"
+
+[[node]]
+id = "ch_out_mild"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "Stay with them until they are breathing normally again. If the coughing doesn't clear it, or it gets worse, treat it as choking and get help."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.1 rec 3" },
+]
+
+[[node]]
+id = "ch_age"
+kind = "question"
+asks = "age_band"
+level = "lay"
+review = "unreviewed"
+text = "How old are they?"
+cite = [
+  { source = "aha-pbls-2025", locator = "Sec 6.3 FBAO, recs 2-3 (infants: chest thrusts, no abdominal thrusts; children: abdominal thrusts)" },
+]
+  [[node.answer]]
+  value = "infant"
+  label = "Baby under 1 year"
+  next = "ch_bb_chest"
+  severity = "critical"
+  [[node.answer]]
+  value = "child"
+  label = "Child"
+  next = "ch_bb_abd"
+  [[node.answer]]
+  value = "adult"
+  label = "Adult"
+  next = "ch_bb_abd"
+  [[node.answer]]
+  value = "older_adult"
+  label = "Older adult"
+  next = "ch_bb_abd"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ch_bb_chest"
+  severity = "critical"
+
+# --- Back blows and abdominal thrusts (child, adult) ------------------------
+
+[[node]]
+id = "ch_bb_abd"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+recheck = true
+max_visits = 10
+text = "Shout for someone to call for help. Stand behind them. Give 5 firm blows between the shoulder blades with the heel of your hand. Then give 5 abdominal thrusts (the Heimlich maneuver) from behind. Keep switching: 5 back blows, 5 thrusts. If they are pregnant, or you can't get your arms around them, give chest thrusts instead of abdominal thrusts."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.1 recs 1-2; Sec 10.3 recs 1-2 (chest thrusts in late pregnancy or when you can't encircle the abdomen)" },
+  { source = "aha-pbls-2025", locator = "Sec 6.3 FBAO, rec 3 (children)" },
+  { source = "aha-fbao-algo-2025", locator = "Steps 2-4" },
+]
+next = "ch_cleared_a"
+
+[[node]]
+id = "ch_cleared_a"
+kind = "question"
+asks = "airway.choking"
+level = "lay"
+review = "unreviewed"
+text = "Are they still choking: can't talk, cough or breathe?"
+cite = [
+  { source = "aha-fbao-algo-2025", locator = "Step 3 (repeat until the object is out or the person becomes unresponsive)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Still choking"
+  next = "ch_still_resp_a"
+  severity = "critical"
+  red_flag = "Choking"
+  [[node.answer]]
+  value = "no"
+  label = "No, they can breathe now"
+  next = "ch_out_cleared"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ch_still_resp_a"
+  severity = "critical"
+  red_flag = "Choking"
+
+[[node]]
+id = "ch_still_resp_a"
+kind = "question"
+asks = "responsive"
+level = "lay"
+review = "unreviewed"
+text = "Are they still awake and responding to you?"
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.1 rec 1; Sec 10.2 rec 1" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, still awake"
+  next = "ch_bb_abd"
+  [[node.answer]]
+  value = "no"
+  label = "No, they've collapsed"
+  next = "ch_cpr"
+  severity = "critical"
+  red_flag = "Unresponsive while choking"
+  add_tags = ["condition:unresponsive"]
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ch_cpr"
+  severity = "critical"
+  red_flag = "Unresponsive while choking"
+  add_tags = ["condition:unresponsive"]
+
+# --- Back blows and chest thrusts (baby, or age not known) -----------------
+
+[[node]]
+id = "ch_bb_chest"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+recheck = true
+max_visits = 10
+text = "Shout for someone to call for help. Give 5 firm blows between the shoulder blades with the heel of your hand. Then give 5 chest thrusts: quick, firm pushes on the center of the breastbone. Keep switching: 5 back blows, 5 chest thrusts. Never give abdominal thrusts to a baby."
+cite = [
+  { source = "aha-pbls-2025", locator = "Sec 6.3 FBAO, rec 2 (infants: alternate 5 back blows and 5 chest thrusts; no abdominal thrusts)" },
+  { source = "aha-bls-adult-2025", locator = "Sec 10.3 recs 1-2 (back blows with chest thrusts)" },
+]
+next = "ch_cleared_c"
+
+[[node]]
+id = "ch_cleared_c"
+kind = "question"
+asks = "airway.choking"
+level = "lay"
+review = "unreviewed"
+text = "Are they still choking: can't cry, cough or breathe?"
+cite = [
+  { source = "aha-pbls-2025", locator = "Sec 6.3 FBAO, rec 2 (repeat until expelled or unresponsive)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Still choking"
+  next = "ch_still_resp_c"
+  severity = "critical"
+  red_flag = "Choking"
+  [[node.answer]]
+  value = "no"
+  label = "No, breathing now"
+  next = "ch_out_cleared"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ch_still_resp_c"
+  severity = "critical"
+  red_flag = "Choking"
+
+[[node]]
+id = "ch_still_resp_c"
+kind = "question"
+asks = "responsive"
+level = "lay"
+review = "unreviewed"
+text = "Are they still awake and responding to you?"
+cite = [
+  { source = "aha-pbls-2025", locator = "Sec 6.3 FBAO, rec 2" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, still awake"
+  next = "ch_bb_chest"
+  [[node.answer]]
+  value = "no"
+  label = "No, they've gone limp"
+  next = "ch_cpr"
+  severity = "critical"
+  red_flag = "Unresponsive while choking"
+  add_tags = ["condition:unresponsive"]
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ch_cpr"
+  severity = "critical"
+  red_flag = "Unresponsive while choking"
+  add_tags = ["condition:unresponsive"]
+
+# --- Became unresponsive ---------------------------------------------------
+
+[[node]]
+id = "ch_cpr"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Lower them gently to the ground and make sure someone is calling for help. Start CPR: push hard and fast in the center of the chest. Each time before you give a breath, look in the mouth and take out anything you can see. Never sweep a finger around blindly in the mouth."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.2 recs 1-3 (start CPR; remove a visible object; no blind finger sweeps)" },
+  { source = "aha-pbls-2025", locator = "Sec 6.3 FBAO, rec 7 (no blind finger sweeps in infants or children)" },
+  { source = "aha-fbao-algo-2025", locator = "Step 5 (unresponsive: start CPR; check the mouth before breaths)" },
+]
+next = "ch_out_cpr"
+
+[[node]]
+id = "ch_out_cpr"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Keep CPR going until rescuers take over. The CPR screen comes next."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.2 rec 1" },
+]
+
+[[node]]
+id = "ch_out_cleared"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "soon"
+text = "Their airway is clear. Stay with them and watch their breathing until a medical professional has checked them."
+cite = [
+  { source = "aha-fbao-algo-2025", locator = "Step 3 (after the object is out, monitor until advanced care arrives)" },
+]

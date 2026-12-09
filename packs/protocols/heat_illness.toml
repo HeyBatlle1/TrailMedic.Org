@@ -1,0 +1,166 @@
+# Heat illness. Heat stroke (any change in thinking or behavior in the heat): call for
+# help and cool first, on the spot, before and during evacuation; cold-water
+# immersion when possible. Heat exhaustion: shade, rest, cool, sip fluids, recheck.
+
+[protocol]
+id = "heat_illness"
+title = "Too hot (heat illness)"
+version = 1
+entry = "he_mental"
+triggers = ["env:heat"]
+priority = 6
+
+[[node]]
+id = "he_mental"
+kind = "question"
+asks = "heat.mental_altered"
+level = "lay"
+review = "unreviewed"
+text = "In the heat, are they confused, slurring words, acting strangely, collapsed, or have they had a seizure?"
+cite = [
+  { source = "niosh-heat", locator = "Heat Stroke, symptoms" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.9 Heat Stroke and Exertional Hyperthermia, rec 2 (heat illness with altered mental status is heatstroke)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "he_stroke_call"
+  severity = "critical"
+  red_flag = "Possible heat stroke"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "he_signs"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "he_stroke_call"
+  severity = "critical"
+  red_flag = "Possible heat stroke"
+
+[[node]]
+id = "he_stroke_call"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "This could be heat stroke, which can kill. Get emergency help coming, and start cooling them right now, where you are. Don't hold off cooling until help arrives or until you reach a road."
+cite = [
+  { source = "niosh-heat", locator = "Heat Stroke, first aid (call 911; cool quickly)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.9, recs 2-4 (activate emergency services; cool on scene)" },
+]
+next = "he_stroke_cool"
+
+[[node]]
+id = "he_stroke_cool"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Move them into shade and take off extra clothing. Best: put them in cold water up to the neck (a stream, lake or tub), keeping their head out of the water, for up to 15 minutes or until they are thinking clearly again. If you can't: soak them and their clothes with water and fan them hard, and put cold packs or cold wet cloths on the neck, armpits and groin. Keep cooling until help arrives or they are acting normally again."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.9, recs 1, 3-6 (neck-down cold water immersion up to 15 minutes or until symptoms resolve; other active cooling when immersion isn't available)" },
+  { source = "niosh-heat", locator = "Heat Stroke, first aid (shade; cold water or ice bath; wet skin and clothing; circulate air; cold packs on head, neck, armpits, groin)" },
+]
+next = "he_out_now"
+
+[[node]]
+id = "he_out_now"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Even if they seem better, heat stroke needs a hospital. Keep them cool and keep watching them. Give drinks only if they are fully awake and can swallow."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.9, recs 1-2" },
+  { source = "niosh-heat", locator = "Heat Stroke, first aid (stay with the person until help arrives)" },
+]
+
+[[node]]
+id = "he_signs"
+kind = "question"
+asks = "heat.signs"
+level = "lay"
+review = "unreviewed"
+text = "Do they have heavy sweating, headache, dizziness, nausea, weakness, cramps, or feel very hot?"
+cite = [
+  { source = "niosh-heat", locator = "Heat Exhaustion, symptoms; Heat Cramps, symptoms" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "he_exh"
+  severity = "moderate"
+  red_flag = "Heat exhaustion signs"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "he_out_ok"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "he_exh"
+  severity = "moderate"
+  red_flag = "Heat exhaustion signs"
+
+[[node]]
+id = "he_exh"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Get them out of the heat into shade and have them rest. Take off extra clothing, including shoes and socks. Cool them with cold wet cloths, or rinse their head, face and neck with cold water. Give small, frequent sips of cool water or a sports drink."
+cite = [
+  { source = "niosh-heat", locator = "Heat Exhaustion, first aid" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.9, rec 1 (move from heat, remove excess clothing, limit exertion, cool liquids if able to swallow)" },
+]
+next = "he_recheck"
+
+[[node]]
+id = "he_recheck"
+kind = "question"
+asks = "heat.mental_altered"
+level = "lay"
+review = "unreviewed"
+text = "Keep watching them. Are they getting confused, slurring words, collapsing, or having a seizure?"
+cite = [
+  { source = "niosh-heat", locator = "Heat Stroke, symptoms" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "he_stroke_call"
+  severity = "critical"
+  red_flag = "Possible heat stroke"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "he_out_exh"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "he_stroke_call"
+  severity = "critical"
+  red_flag = "Possible heat stroke"
+
+[[node]]
+id = "he_out_exh"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "soon"
+text = "Keep them resting in the shade and sipping fluids. They should be checked by a medical professional. Someone should stay with them. If confusion, collapse or a seizure appears, treat it as heat stroke."
+cite = [
+  { source = "niosh-heat", locator = "Heat Exhaustion, first aid (take to a clinic for evaluation; keep someone with them)" },
+]
+
+[[node]]
+id = "he_out_ok"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "No signs of heat illness right now. Rest in the shade and drink water. Watch for headache, dizziness, nausea, heavy sweating, cramps, or any confusion."
+cite = [
+  { source = "niosh-heat", locator = "Heat Exhaustion and Heat Stroke, symptoms" },
+]

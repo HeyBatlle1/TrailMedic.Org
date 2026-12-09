@@ -1,0 +1,226 @@
+# Burns: stop the burning, cool with water, remove jewelry, cover loosely. Face or
+# airway and large burns are evacuate-now; hands, feet, groin, joints, larger than a
+# palm, or deep burns need prompt professional care. No ice, no butter or creams.
+
+[protocol]
+id = "burns"
+title = "Burns"
+version = 1
+entry = "bu_stop"
+triggers = ["injury:burn"]
+priority = 10
+
+[[node]]
+id = "bu_stop"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Stop the burning and keep yourself safe. For an electrical burn, make sure the power is off before you touch them. Brush dry chemicals off with a glove or cloth; rinse wet chemicals off with lots of water."
+cite = [
+  { source = "redcross-burns", locator = "Special Cases: chemical burns, electrical burns" },
+  { source = "aha-arc-fa-2024", locator = "Sec 4.2 General Approach (scene safety)" },
+]
+next = "bu_cool"
+
+[[node]]
+id = "bu_cool"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Cool the burn under clean, cool running water for at least 5 minutes and up to 20. No running water: use a cool, wet cloth. Chemical and electrical burns: keep cooling for at least 15 minutes. Never use ice. When cooling a big burn, watch that they don't get too cold, especially a child."
+cite = [
+  { source = "redcross-burns", locator = "Cooling a Burn (5-20 minutes; cool compress; no ice; watch for hypothermia); Special Cases (15 minutes)" },
+  { source = "usfa-burns", locator = "First aid steps: cool the burn" },
+]
+next = "bu_jewelry"
+
+[[node]]
+id = "bu_jewelry"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Take off rings, watches, belts and tight clothing near the burn before it swells. Leave anything that is stuck to the skin."
+cite = [
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11 (remove jewelry, belts, tight items)" },
+  { source = "redcross-burns", locator = "Cooling a Burn (remove clothing and jewelry unless stuck)" },
+  { source = "usfa-burns", locator = "First aid steps: remove items from the area" },
+]
+next = "bu_airway"
+
+[[node]]
+id = "bu_airway"
+kind = "question"
+asks = "burn.face_airway"
+level = "lay"
+review = "unreviewed"
+text = "Is the burn on the face or neck, or did they breathe in smoke or hot air (singed nose hair, hoarse voice)?"
+cite = [
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11 (activate EMS for suspected smoke inhalation)" },
+  { source = "redcross-burns", locator = "When to Call 911 (face, mouth, nose, neck)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "bu_airway_act"
+  severity = "critical"
+  red_flag = "Burn to face or airway, or smoke breathed in"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "bu_large"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "bu_airway_act"
+  severity = "critical"
+  red_flag = "Burn to face or airway, or smoke breathed in"
+
+[[node]]
+id = "bu_airway_act"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "A burned face, or smoke or hot air breathed in, is an emergency. Get help coming now. Let them sit in whatever position makes breathing easiest, and watch their breathing closely."
+cite = [
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11 (EMS for smoke inhalation)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 6" },
+]
+next = "bu_cover_now"
+
+[[node]]
+id = "bu_large"
+kind = "question"
+asks = "burn.large"
+level = "lay"
+review = "unreviewed"
+text = "Is the burn bigger than ten of their palms, or does it go all the way around an arm, leg or the chest?"
+cite = [
+  { source = "redcross-burns", locator = "When to Call 911 (large body surface area)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 16 (estimate burned area)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "bu_cover_now"
+  severity = "critical"
+  red_flag = "Large burn"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "bu_special"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "bu_cover_now"
+  severity = "critical"
+  red_flag = "Large burn"
+
+[[node]]
+id = "bu_special"
+kind = "question"
+asks = "burn.special_area"
+level = "lay"
+review = "unreviewed"
+text = "Is the burn on the hands, feet, groin or a joint, bigger than their palm, or deep (white, brown, black, leathery, or strangely painless)?"
+cite = [
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11 (promptly see a health care professional)" },
+  { source = "redcross-burns", locator = "When to Call 911 (deep burns; hands, feet, joints, groin)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "bu_cover_soon"
+  severity = "serious"
+  red_flag = "Burn needing professional care"
+  [[node.answer]]
+  value = "no"
+  label = "No, small and shallow"
+  next = "bu_cover_self"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "bu_cover_soon"
+  severity = "serious"
+  red_flag = "Burn needing professional care"
+
+[[node]]
+id = "bu_cover_now"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Cover the burn loosely with a clean, dry, non-stick cloth or dressing. Don't put butter, oil, creams or sprays on it. Leave blisters alone. Keep the rest of them warm."
+cite = [
+  { source = "redcross-burns", locator = "Covering the Burn; What Not to Do" },
+  { source = "usfa-burns", locator = "First aid steps: cover; avoid creams and home remedies" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 16 (cover with dry dressings)" },
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11 (loosely cover intact blisters)" },
+]
+next = "bu_out_now"
+
+[[node]]
+id = "bu_cover_soon"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Cover the burn loosely with a clean, dry, non-stick cloth or dressing. Don't put butter, oil, creams or sprays on it. Leave blisters alone."
+cite = [
+  { source = "redcross-burns", locator = "Covering the Burn; What Not to Do" },
+  { source = "usfa-burns", locator = "First aid steps: cover; avoid creams and home remedies" },
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11" },
+]
+next = "bu_out_soon"
+
+[[node]]
+id = "bu_cover_self"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Cover the burn loosely with a clean, dry, non-stick cloth or dressing. Don't put butter, oil or sprays on it. Leave blisters alone."
+cite = [
+  { source = "redcross-burns", locator = "Covering the Burn; What Not to Do" },
+  { source = "usfa-burns", locator = "First aid steps: cover" },
+]
+next = "bu_out_self"
+
+[[node]]
+id = "bu_out_now"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "This burn needs a hospital now. Keep them warm and keep watching their breathing until help arrives."
+cite = [
+  { source = "redcross-burns", locator = "When to Call 911" },
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11" },
+]
+
+[[node]]
+id = "bu_out_soon"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "soon"
+text = "Get this burn checked by a medical professional soon. Keep it clean and covered on the way."
+cite = [
+  { source = "aha-fa-2024-highlights", locator = "Care of Thermal Burns After Cooling, pp. 10-11 (promptly see a health care professional)" },
+  { source = "redcross-burns", locator = "When to Go to the Hospital" },
+]
+
+[[node]]
+id = "bu_out_self"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "A small, shallow burn can be looked after on the trail. Keep it clean and covered. Get it checked by a medical professional if it blisters or gets worse, or if the person is a young child or an older adult."
+cite = [
+  { source = "redcross-burns", locator = "When to Go to the Hospital (a child burned; blisters form); When to Call 911 (very young or elderly)" },
+  { source = "usfa-burns", locator = "When to see a doctor or call 911" },
+]

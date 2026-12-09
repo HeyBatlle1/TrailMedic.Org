@@ -1,0 +1,330 @@
+# Severe bleeding: direct pressure, tourniquet for arm/leg, wound packing where a
+# tourniquet can't go, note the tourniquet time. No elevation, no pressure points:
+# neither appears in any current source read (see docs/CLINICAL-REVIEW.md).
+
+[protocol]
+id = "hemorrhage"
+title = "Bleeding"
+version = 1
+entry = "hem_severe"
+triggers = ["injury:bleeding"]
+priority = 2
+
+[[node]]
+id = "hem_severe"
+kind = "question"
+asks = "bleeding.severe"
+level = "lay"
+review = "unreviewed"
+text = "Is blood spurting, pouring out, pooling on the ground, or soaking through their clothes fast?"
+cite = [
+  { source = "usuhs-stb", locator = "Assess the bleeding (serious vs non-serious)" },
+  { source = "redcross-bleeding", locator = "Signs of life-threatening bleeding" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hem_protect"
+  severity = "critical"
+  red_flag = "Life-threatening bleeding"
+  add_tags = ["condition:shock"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hem_minor_press"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hem_protect"
+  severity = "critical"
+  red_flag = "Life-threatening bleeding"
+  add_tags = ["condition:shock"]
+
+[[node]]
+id = "hem_protect"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Put on gloves if you have them. If not, put something between your hands and the blood, like a cloth or a plastic bag. Don't let this slow you down."
+cite = [
+  { source = "ready-uha-bleeding", locator = "Steps to Control Bleeding, p. 57, step 2" },
+  { source = "usuhs-stb", locator = "Protecting yourself" },
+  { source = "aha-arc-fa-2024", locator = "Sec 4.5 Provider Safety (concern about infection should not delay first aid)" },
+]
+next = "hem_press"
+
+[[node]]
+id = "hem_press"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Find where the blood is coming from. Lay them on something firm if you can. Press straight down on the wound, hard, with both hands over a cloth. Keep pressing even if it hurts them. Don't lift off to look."
+cite = [
+  { source = "ready-uha-bleeding", locator = "Steps to Control Bleeding, p. 57, steps 1, 3, 4" },
+  { source = "usuhs-stb", locator = "Serious bleeding elsewhere (firm, steady pressure; firm surface)" },
+  { source = "redcross-bleeding", locator = "Direct pressure, steps 1-4" },
+  { source = "aha-fa-2024-top-things", locator = "Item 2, Bleeding (direct pressure first)" },
+]
+next = "hem_location"
+
+[[node]]
+id = "hem_location"
+kind = "question"
+asks = "bleeding.location"
+level = "lay"
+review = "unreviewed"
+text = "Where is the worst bleeding coming from?"
+cite = [
+  { source = "aha-fa-2024-top-things", locator = "Item 2, Bleeding (tourniquet or wound packing depending on where the wound is)" },
+  { source = "redcross-bleeding", locator = "Wound packing (scalp, neck, shoulder, groin, back); Tourniquet (arm or leg)" },
+]
+  [[node.answer]]
+  value = "limb"
+  label = "An arm or a leg"
+  next = "hem_tourniquet"
+  [[node.answer]]
+  value = "junctional"
+  label = "Groin, armpit, or where an arm or leg joins the body"
+  next = "hem_pack"
+  severity = "critical"
+  red_flag = "Bleeding where a tourniquet can't go"
+  [[node.answer]]
+  value = "head_neck"
+  label = "Head or neck"
+  next = "hem_pack"
+  severity = "critical"
+  red_flag = "Bleeding where a tourniquet can't go"
+  [[node.answer]]
+  value = "torso"
+  label = "Chest, belly or back"
+  next = "hem_torso"
+  red_flag = "Bleeding from the chest, belly or back"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hem_pack"
+  severity = "critical"
+  red_flag = "Bleeding where a tourniquet can't go"
+
+# --- Arm or leg ------------------------------------------------------------
+
+[[node]]
+id = "hem_tourniquet"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Keep pressing until a tourniquet is ready. Put it on the arm or leg 2 to 3 inches above the wound, between the wound and the body, never on the wound. Pull the strap tight, then twist the rod until the bleeding stops. It will hurt; that is expected. Lock the rod so it can't untwist. Write down the time it went on, on the tourniquet or their skin. Never loosen it or take it off. No tourniquet? Keep pressing as hard as you can, and if that isn't stopping it, stuff cloth into the wound and press on that."
+cite = [
+  { source = "usuhs-stb", locator = "Serious bleeding on an arm or leg, steps 2-5 and 7 (pull, twist, clip; leave in place)" },
+  { source = "usuhs-stb-jit", locator = "APPLY PRESSURE, steps 1-4 and 6 (2-3 inches above the wound; do not loosen or remove)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 4 (2-3 inches above the wound; mark the time of application)" },
+  { source = "redcross-bleeding", locator = "Wound packing (a limb when no tourniquet is available)" },
+]
+next = "hem_controlled_limb"
+
+[[node]]
+id = "hem_controlled_limb"
+kind = "question"
+asks = "bleeding.controlled"
+level = "lay"
+review = "unreviewed"
+text = "Has the bleeding stopped?"
+cite = [
+  { source = "usuhs-stb", locator = "Serious bleeding on an arm or leg, step 6" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hem_out_tq"
+  [[node.answer]]
+  value = "no"
+  label = "No, still bleeding"
+  next = "hem_tq_second"
+  severity = "critical"
+  red_flag = "Bleeding not controlled"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hem_tq_second"
+  severity = "critical"
+  red_flag = "Bleeding not controlled"
+
+[[node]]
+id = "hem_tq_second"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Twist the tourniquet tighter if you can. If it still bleeds, put a second tourniquet on right above the first, closer to the body. Without a tourniquet, keep up hard pressure without stopping, and swap with someone when your arms get tired."
+cite = [
+  { source = "usuhs-stb", locator = "Serious bleeding on an arm or leg, step 6 (second tourniquet above the first)" },
+  { source = "usuhs-stb-jit", locator = "APPLY PRESSURE, step 5" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 4 (second tourniquet if the first does not control bleeding)" },
+  { source = "redcross-bleeding", locator = "Wound packing / pressure (hold until another person relieves you)" },
+]
+next = "hem_out_tq"
+
+[[node]]
+id = "hem_out_tq"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "This is a life-threatening bleed. Get them to a hospital as fast as possible. Leave the tourniquet on and tell rescuers what time it went on. Keep them warm."
+cite = [
+  { source = "usuhs-stb", locator = "Serious bleeding on an arm or leg, steps 1 and 7" },
+  { source = "tccc-2016", locator = "Tactical Field Care paras 4 and 8" },
+]
+
+# --- Where a tourniquet can't go -------------------------------------------
+
+[[node]]
+id = "hem_pack"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Stuff clean cloth or gauze deep into the wound, right onto where the blood is coming from, and keep packing until the wound is full. Then press down hard with both hands and hold it for at least 5 minutes without peeking. If the wound is in the chest or belly, don't stuff anything in: press only."
+cite = [
+  { source = "acs-stb-journalists", locator = "Bleeding-control steps: wound packing" },
+  { source = "redcross-bleeding", locator = "Wound packing (scalp, neck, shoulder, groin, back)" },
+  { source = "usuhs-stb", locator = "Serious bleeding elsewhere (hold pressure at least 5 minutes before checking)" },
+  { source = "aha-fa-2024-top-things", locator = "Item 2, Bleeding" },
+]
+next = "hem_controlled_pack"
+
+[[node]]
+id = "hem_torso"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Press hard on the wound with both hands over a cloth and hold it for at least 5 minutes without peeking. Don't stuff anything into a chest or belly wound. If there is a hole in the chest, you can leave it open to the air or cover it loosely with a clean, dry cloth, but don't seal it airtight. If their breathing gets worse after you cover it, take the cover off."
+cite = [
+  { source = "usuhs-stb", locator = "Serious bleeding elsewhere (firm pressure, at least 5 minutes)" },
+  { source = "aha-fa-2024-top-things", locator = "Item 7, Open chest wounds" },
+  { source = "aha-fa-2024-highlights", locator = "Open Chest Wounds, p. 8" },
+]
+next = "hem_controlled_pack"
+
+[[node]]
+id = "hem_controlled_pack"
+kind = "question"
+asks = "bleeding.controlled"
+level = "lay"
+review = "unreviewed"
+text = "Has the bleeding stopped or nearly stopped?"
+cite = [
+  { source = "usuhs-stb", locator = "Serious bleeding elsewhere" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hem_keep"
+  [[node.answer]]
+  value = "no"
+  label = "No, still bleeding"
+  next = "hem_keep_pressing"
+  severity = "critical"
+  red_flag = "Bleeding not controlled"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hem_keep_pressing"
+  severity = "critical"
+  red_flag = "Bleeding not controlled"
+
+[[node]]
+id = "hem_keep_pressing"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Keep pressing as hard as you can and don't stop. If blood soaks through, don't pull anything out; press harder on top of it. Swap with someone when your arms get tired."
+cite = [
+  { source = "redcross-bleeding", locator = "Direct pressure, steps 4 and 6 (keep the dressing in place; reapply pressure)" },
+  { source = "ready-uha-bleeding", locator = "Steps to Control Bleeding, p. 57, step 4 (keep pressure until EMS arrives)" },
+]
+next = "hem_out_now"
+
+[[node]]
+id = "hem_keep"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Leave the packing and cloth in place; don't take them off to look. If you can, wrap a bandage firmly over them, then check that the hand or foot beyond it is still warm and pink. If bleeding starts again, press hard again."
+cite = [
+  { source = "redcross-bleeding", locator = "Direct pressure, steps 5-6 (bandage, check circulation, reapply pressure if it bleeds again)" },
+]
+next = "hem_out_now"
+
+[[node]]
+id = "hem_out_now"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Bleeding this bad needs a hospital even after it stops. Keep help coming, keep watching the wound, and keep them warm."
+cite = [
+  { source = "usuhs-stb", locator = "Serious bleeding elsewhere (call 911)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 8" },
+]
+
+# --- Bleeding that isn't severe --------------------------------------------
+
+[[node]]
+id = "hem_minor_press"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "assess"
+text = "Press firmly on the wound with a clean cloth and keep pressing until it stops."
+cite = [
+  { source = "usuhs-stb", locator = "Non-serious bleeding" },
+  { source = "ready-uha-bleeding", locator = "Steps to Control Bleeding, p. 57, step 3" },
+]
+next = "hem_minor_check"
+
+[[node]]
+id = "hem_minor_check"
+kind = "question"
+asks = "bleeding.controlled"
+level = "lay"
+review = "unreviewed"
+text = "Has the bleeding stopped?"
+cite = [
+  { source = "usuhs-stb", locator = "Non-serious bleeding (if it doesn't stop, call 911)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hem_out_minor"
+  [[node.answer]]
+  value = "no"
+  label = "No, it won't stop"
+  next = "hem_protect"
+  severity = "critical"
+  red_flag = "Bleeding won't stop with pressure"
+  add_tags = ["condition:shock"]
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hem_protect"
+  severity = "critical"
+  red_flag = "Bleeding won't stop with pressure"
+  add_tags = ["condition:shock"]
+
+[[node]]
+id = "hem_out_minor"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "The bleeding has stopped. Keep it covered and keep an eye on it. If it starts again and won't stop with pressure, get help."
+cite = [
+  { source = "usuhs-stb", locator = "Non-serious bleeding" },
+]

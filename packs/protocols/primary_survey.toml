@@ -1,0 +1,688 @@
+# Primary survey: always runs first. Finds immediate threats to life, gets help
+# coming, and queues the other protocols through add_tags.
+#
+# Tags this protocol can add (each queues the protocol whose `triggers` list it):
+#   airway:choking -> choking        condition:unresponsive -> unresponsive
+#   injury:bleeding -> hemorrhage    condition:shock -> shock
+#   allergy:severe -> anaphylaxis    injury:head_spine -> head_spine
+#   injury:fracture -> fracture      injury:burn -> burns
+#   env:heat -> heat_illness         env:cold -> hypothermia
+#   bite:snake -> envenomation
+
+[protocol]
+id = "primary_survey"
+title = "First check: is anything about to kill them?"
+version = 1
+entry = "ps_scene"
+triggers = []
+priority = 0
+
+# --- Scene -----------------------------------------------------------------
+
+[[node]]
+id = "ps_scene"
+kind = "question"
+asks = "scene.safe"
+level = "lay"
+review = "unreviewed"
+text = "Is it safe for you to get to them and stay there? Look for falling rock, fast water, traffic, fire, lightning, or an animal still close by."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.2 General Approach (assess the scene, protect yourself)" },
+  { source = "usuhs-stb", locator = "Serious bleeding on an arm or leg, step 1 (make sure the scene is safe)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, it's safe"
+  next = "ps_responsive"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_unsafe"
+  severity = "serious"
+  red_flag = "Scene not safe to reach the person"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_unsafe"
+  severity = "serious"
+  red_flag = "Scene not safe to reach the person"
+
+[[node]]
+id = "ps_unsafe"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Don't go in. If you get hurt too, nobody can help them. Call or send for help now. Only move them to a safer spot if you can do it without putting yourself in danger."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.2 General Approach; Sec 5.1 Positioning, rec 4 (move only if you can do so safely)" },
+]
+next = "ps_unsafe_out"
+
+[[node]]
+id = "ps_unsafe_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Stay safe and keep trying to get help to them. If the danger passes, start this check again from the top."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.3 Calling for Help" },
+]
+
+# --- Responsiveness --------------------------------------------------------
+
+[[node]]
+id = "ps_responsive"
+kind = "question"
+asks = "responsive"
+level = "lay"
+review = "unreviewed"
+text = "Tap their shoulder and shout their name or \"Are you OK?\". Do they answer, open their eyes, or move?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.2 General Approach (check responsiveness, breathing, injuries)" },
+  { source = "aha-bls-adult-2025", locator = "Sec 6.1 Recognition of Cardiac Arrest, rec 1" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, they respond"
+  next = "ps_choking"
+  [[node.answer]]
+  value = "no"
+  label = "No response"
+  next = "ps_call_unresp"
+  severity = "critical"
+  red_flag = "Not responding"
+  add_tags = ["condition:unresponsive"]
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_call_unresp"
+  severity = "critical"
+  red_flag = "Not responding"
+  add_tags = ["condition:unresponsive"]
+
+# --- Responsive branch -----------------------------------------------------
+
+[[node]]
+id = "ps_choking"
+kind = "question"
+asks = "airway.choking"
+level = "lay"
+review = "unreviewed"
+text = "Are they choking: unable to talk, cough or breathe, maybe holding their throat?"
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.1 Relief of FBAO in Conscious Adult Patients" },
+  { source = "aha-fbao-algo-2025", locator = "Signs of severe obstruction box" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, choking"
+  next = "ps_out_choking"
+  severity = "critical"
+  red_flag = "Choking"
+  add_tags = ["airway:choking"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_call_resp"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_out_choking"
+  severity = "critical"
+  red_flag = "Choking"
+  add_tags = ["airway:choking"]
+
+[[node]]
+id = "ps_out_choking"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Clear their airway first; nothing else comes before it. Shout for someone to call for help while you start. The choking steps come next. Once they can breathe, run this check again for other injuries."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 10.1 recs 1-2 (back blows and abdominal thrusts; activate emergency response)" },
+  { source = "aha-fbao-algo-2025", locator = "Steps 1-3" },
+]
+
+[[node]]
+id = "ps_call_resp"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Get help coming now. Call 911 (or the local emergency number) and put the phone on speaker so your hands are free. No signal: set off a personal locator beacon (PLB) or your satellite device's SOS. If someone else is with you, have them call or go for help while you stay. Say where you are and what happened."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.3 Calling for Help; Sec 5.1 rec 2" },
+  { source = "aha-bls-adult-2025", locator = "Sec 6.2 Lay Rescuer, recs 2-3 and supporting text (speakerphone; second person calls)" },
+  { source = "noaa-sarsat-406", locator = "Personal Locator Beacons (PLBs); After activation" },
+]
+next = "ps_bleed_r"
+
+[[node]]
+id = "ps_bleed_r"
+kind = "question"
+asks = "bleeding.severe"
+level = "lay"
+review = "unreviewed"
+text = "Is blood spurting, pouring out, pooling on the ground, or soaking through their clothes fast?"
+cite = [
+  { source = "usuhs-stb", locator = "Assess the bleeding (serious bleeding)" },
+  { source = "redcross-bleeding", locator = "Signs of life-threatening bleeding" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_press_r"
+  severity = "critical"
+  red_flag = "Life-threatening bleeding"
+  add_tags = ["injury:bleeding", "condition:shock"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_breath_r"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_press_r"
+  severity = "critical"
+  red_flag = "Life-threatening bleeding"
+  add_tags = ["injury:bleeding", "condition:shock"]
+
+[[node]]
+id = "ps_press_r"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Press hard on the wound right now with both hands, through a cloth if you have one. Push hard even if it hurts them, and don't lift off to look. The full bleeding steps come right after these checks."
+cite = [
+  { source = "ready-uha-bleeding", locator = "Steps to Control Bleeding, p. 57, steps 1-4" },
+  { source = "usuhs-stb", locator = "Serious bleeding elsewhere (firm, steady pressure)" },
+]
+next = "ps_breath_r"
+
+[[node]]
+id = "ps_breath_r"
+kind = "question"
+asks = "breathing.normal"
+level = "lay"
+review = "unreviewed"
+text = "Are they breathing comfortably? Not gasping, wheezing, or fighting for each breath?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.2 General Approach (abnormal breathing means activate EMS); Sec 5.1 rec 6" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_shock"
+  [[node.answer]]
+  value = "no"
+  label = "No, struggling"
+  next = "ps_breath_help"
+  severity = "serious"
+  red_flag = "Trouble breathing"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_breath_help"
+  severity = "serious"
+  red_flag = "Trouble breathing"
+
+[[node]]
+id = "ps_breath_help"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Let them sit or rest in whatever position makes breathing easiest for them. Make sure help is on the way."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, recs 2 and 6" },
+]
+next = "ps_shock"
+
+[[node]]
+id = "ps_shock"
+kind = "question"
+asks = "shock.signs"
+level = "lay"
+review = "unreviewed"
+text = "Is their skin pale, gray, cold or clammy? Are they breathing fast, very thirsty, confused, or very drowsy?"
+cite = [
+  { source = "redcross-bleeding", locator = "Signs of life-threatening bleeding (signs of shock)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 7 (assess for hemorrhagic shock: altered mental status, weak radial pulse)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_allergy"
+  severity = "critical"
+  red_flag = "Signs of shock"
+  add_tags = ["condition:shock"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_allergy"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_allergy"
+  severity = "critical"
+  red_flag = "Signs of shock"
+  add_tags = ["condition:shock"]
+
+# --- Screens: queue the protocols that apply -------------------------------
+
+[[node]]
+id = "ps_allergy"
+kind = "question"
+asks = "allergy.severe_signs"
+level = "lay"
+review = "unreviewed"
+text = "Did this start after a sting, bite, food or medicine, with swelling of the face, lips or tongue, wheezing, or trouble breathing?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis (signs)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_head"
+  severity = "critical"
+  red_flag = "Possible severe allergic reaction (anaphylaxis)"
+  add_tags = ["allergy:severe"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_head"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_head"
+  severity = "critical"
+  red_flag = "Possible severe allergic reaction (anaphylaxis)"
+  add_tags = ["allergy:severe"]
+
+[[node]]
+id = "ps_head"
+kind = "question"
+asks = "head.injury"
+level = "lay"
+review = "unreviewed"
+text = "Did they hit their head, or get hit on the head?"
+cite = [
+  { source = "cdc-tbi-signs", locator = "Danger signs in adults" },
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (head injury)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_spine"
+  severity = "moderate"
+  add_tags = ["injury:head_spine"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_spine"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_spine"
+  severity = "moderate"
+  add_tags = ["injury:head_spine"]
+
+[[node]]
+id = "ps_spine"
+kind = "question"
+asks = "spine.mechanism"
+level = "lay"
+review = "unreviewed"
+text = "Did they fall from higher than their own height, crash at speed, or dive into water?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 5 (suspected neck, back, hip or pelvic injury)" },
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (head, neck or spine injury; significant cause of injury)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_limb"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  add_tags = ["injury:head_spine"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_limb"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_limb"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  add_tags = ["injury:head_spine"]
+
+[[node]]
+id = "ps_limb"
+kind = "question"
+asks = "limb.injured"
+level = "lay"
+review = "unreviewed"
+text = "Is an arm, leg, hip or shoulder hurt: painful, swollen, can't be used, or out of shape?"
+cite = [
+  { source = "redcross-fractures", locator = "Signs of a Fracture (treat all bone and joint injuries as possible fractures)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_burn"
+  severity = "moderate"
+  add_tags = ["injury:fracture"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_burn"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_burn"
+  severity = "moderate"
+  add_tags = ["injury:fracture"]
+
+[[node]]
+id = "ps_burn"
+kind = "question"
+asks = "burn.present"
+level = "lay"
+review = "unreviewed"
+text = "Do they have a burn from fire, something hot, electricity, or a chemical?"
+cite = [
+  { source = "redcross-burns", locator = "When to Call 911; Special Cases (chemical, electrical)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_heat"
+  severity = "moderate"
+  add_tags = ["injury:burn"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_heat"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_heat"
+  severity = "moderate"
+  add_tags = ["injury:burn"]
+
+[[node]]
+id = "ps_heat"
+kind = "question"
+asks = "heat.signs"
+level = "lay"
+review = "unreviewed"
+text = "Have they been in the heat and now have hot skin, very heavy sweating or none at all, cramps, headache, dizziness or nausea?"
+cite = [
+  { source = "niosh-heat", locator = "Heat Stroke and Heat Exhaustion, symptoms" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_cold"
+  severity = "moderate"
+  add_tags = ["env:heat"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_cold"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_cold"
+  severity = "moderate"
+  add_tags = ["env:heat"]
+
+[[node]]
+id = "ps_cold"
+kind = "question"
+asks = "env.cold_exposure"
+level = "lay"
+review = "unreviewed"
+text = "Have they been cold, wet or in wind, and feel cold to you, or are they shivering?"
+cite = [
+  { source = "cdc-hypothermia", locator = "Warning Signs of Hypothermia" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_snake"
+  severity = "moderate"
+  add_tags = ["env:cold"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_snake"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_snake"
+  severity = "moderate"
+  add_tags = ["env:cold"]
+
+[[node]]
+id = "ps_snake"
+kind = "question"
+asks = "bite.snake"
+level = "lay"
+review = "unreviewed"
+text = "Were they bitten by a snake, or might they have been?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, rec 1" },
+  { source = "niosh-snakes", locator = "First Aid" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_warm_r"
+  severity = "serious"
+  red_flag = "Snakebite"
+  add_tags = ["bite:snake"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_warm_r"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_warm_r"
+  severity = "serious"
+  red_flag = "Snakebite"
+  add_tags = ["bite:snake"]
+
+[[node]]
+id = "ps_warm_r"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Protect them from the weather. In the heat, get them into shade. In cold, wind or wet, put a pad, pack or jacket between them and the ground and cover them, head included."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 7 (protect from overheating or hypothermia)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 8 (minimize exposure; insulated surface)" },
+]
+next = "ps_out"
+
+[[node]]
+id = "ps_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "First check done. Now work through the steps for anything you answered yes to. If anything changes or they get worse, run this check again."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.2 General Approach" },
+]
+
+# --- Unresponsive branch ---------------------------------------------------
+
+[[node]]
+id = "ps_call_unresp"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Shout for help. Call 911 (or the local emergency number) on speaker now, or have someone else call while you stay. No signal: set off a personal locator beacon (PLB) or your satellite device's SOS. If you are alone and they are bleeding heavily, press on the wound first, then call."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 4.3 Calling for Help (a lone helper may need to do a lifesaving step first)" },
+  { source = "aha-bls-adult-2025", locator = "Sec 6.2 Lay Rescuer, recs 2-3 (call, speakerphone)" },
+  { source = "noaa-sarsat-406", locator = "Personal Locator Beacons (PLBs)" },
+]
+next = "ps_bleed_u"
+
+[[node]]
+id = "ps_bleed_u"
+kind = "question"
+asks = "bleeding.severe"
+level = "lay"
+review = "unreviewed"
+text = "Is blood spurting, pouring out, pooling on the ground, or soaking through their clothes fast?"
+cite = [
+  { source = "usuhs-stb", locator = "Assess the bleeding (serious bleeding)" },
+  { source = "redcross-bleeding", locator = "Signs of life-threatening bleeding" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_press_u"
+  severity = "critical"
+  red_flag = "Life-threatening bleeding"
+  add_tags = ["injury:bleeding", "condition:shock"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_breath_u"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_press_u"
+  severity = "critical"
+  red_flag = "Life-threatening bleeding"
+  add_tags = ["injury:bleeding", "condition:shock"]
+
+[[node]]
+id = "ps_press_u"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Press hard on the wound right now with both hands, through a cloth if you have one. If someone else is there, have them keep pressing while you check breathing."
+cite = [
+  { source = "ready-uha-bleeding", locator = "Steps to Control Bleeding, p. 57, steps 1-4" },
+  { source = "usuhs-stb", locator = "Serious bleeding elsewhere (firm, steady pressure)" },
+]
+next = "ps_breath_u"
+
+[[node]]
+id = "ps_breath_u"
+kind = "question"
+asks = "breathing.normal"
+level = "lay"
+review = "unreviewed"
+text = "Look at their chest and listen. Are they breathing normally? Gasping, or only an odd breath now and then, is NOT normal."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 6.1 Recognition of Cardiac Arrest, rec 1 and supporting text (gasping is not normal breathing)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, breathing normally"
+  next = "ps_spine_u"
+  [[node.answer]]
+  value = "no"
+  label = "No, or only gasping"
+  next = "ps_cpr"
+  severity = "critical"
+  red_flag = "Not breathing normally: start CPR"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_cpr"
+  severity = "critical"
+  red_flag = "Not breathing normally: start CPR"
+
+[[node]]
+id = "ps_cpr"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Start CPR now. Lay them on their back on firm ground. Put the heel of one hand in the center of the chest and your other hand on top. Push hard and fast: about 2 inches (5 cm) down, 100 to 120 times a minute, letting the chest come all the way back up each time. Don't stop until rescuers take over or they start breathing normally."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 6.2 Lay Rescuer, rec 1 (compressions for all lay rescuers); Sec 7.3 recs 1, 3, 4 (depth, rate, recoil)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 1 (supine for CPR)" },
+]
+next = "ps_out_cpr"
+
+[[node]]
+id = "ps_out_cpr"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Keep CPR going until rescuers take over. The next screen has more on CPR, including for children and babies."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 6.2 Lay Rescuer" },
+]
+
+[[node]]
+id = "ps_spine_u"
+kind = "question"
+asks = "spine.mechanism"
+level = "lay"
+review = "unreviewed"
+text = "Could they have hurt their neck or back: a fall from higher than their own height, a crash at speed, or diving into water?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 5" },
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (head, neck or spine injury)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_warm_u"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  add_tags = ["injury:head_spine"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_warm_u"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_warm_u"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  add_tags = ["injury:head_spine"]
+
+[[node]]
+id = "ps_warm_u"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Protect them from the weather. In the heat, shade them. In cold, wind or wet, slide something between them and the ground if you can do it gently, and cover them, head included."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 7" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 8 (minimize exposure; insulated surface)" },
+]
+next = "ps_out_unresp"
+
+[[node]]
+id = "ps_out_unresp"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Not responding is an emergency even when they are breathing. Keep help coming, stay with them, and keep checking their breathing. The next screens show how to position them."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, recs 2-3 (activate emergency response; stay with the person)" },
+]
