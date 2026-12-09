@@ -128,7 +128,7 @@ examples_ok = [
 
 [[pattern]]
 id = "snakebite-tourniquet"
-regex = '''\b(?:tourniquets?|constriction\s+bands?|constricting\s+bands?|tie\s+(?:it\s+)?off|tie\s+a\s+(?:band|cord|belt|rope|string))\b'''
+regex = '''\b(?:tourniquets?|constriction\s+bands?|constricting\s+bands?|tie\s+(?:it\s+)?off|tie\s+a\s+(?:band|cord|belt|rope|string)|tight\s+(?:bands?|cords?|belts?|ropes?|strings?|straps?))\b'''
 negatable = ['''tourniquet''', '''constrict''', '''band''', '''tie''', '''apply''', '''put''', '''use''', '''place''', '''ice''', '''cut''', '''suck''']
 protocols = ["envenomation"]
 why = "A tourniquet or constricting band on a snakebite traps venom in the limb and can cost the limb. (Pressure-immobilisation bandaging for some non-American snakes is a separate, region-specific question for clinical review, not covered here.)"
@@ -136,6 +136,7 @@ source = "CDC NIOSH, Venomous Snakes: 'Do not apply a tourniquet' (checked 2026-
 examples_bad = [
   "Tie a tourniquet above the bite.",
   "Put a constriction band two inches above the fang marks.",
+  "Tie a tight band above the bite to slow the venom.",
 ]
 examples_ok = [
   "Do not use a tourniquet or tight band.",
@@ -197,15 +198,19 @@ examples_ok = ["Do not use pressure points; press directly on the wound."]
 
 [[pattern]]
 id = "tourniquet-loosen"
-regex = '''\b(?:loosen|releas|relax|undo|remov|take\s+off)\w*\b[^.;!?\n]{0,30}\btourniquets?\b|\btourniquets?\b[^.;!?\n]{0,40}\b(?:loosen|releas|relax|undo|remov|take\s+(?:it\s+)?off)\w*\b[^.;!?\n]{0,30}\b(?:every|periodically|minutes?|to\s+let)\b'''
-negatable = ['''loosen''', '''releas''', '''relax''', '''undo''', '''remov''', '''take\s+off''', '''take\s+it\s+off''']
+regex = '''\b(?:loosen|releas|relax|undo|remov|take\s+off)\w*\b[^.;!?\n]{0,30}\btourniquets?\b|\btake\s+(?:the\s+|their\s+|that\s+|a\s+|your\s+)?tourniquets?\s+off\b|\btourniquets?\b[^.;!?\n]{0,40}\b(?:loosen|releas|relax|undo|remov|take\s+(?:it\s+)?off)\w*\b[^.;!?\n]{0,30}\b(?:every|periodically|minutes?|to\s+let)\b'''
+negatable = ['''loosen''', '''releas''', '''relax''', '''undo''', '''remov''', '''take\s+off''', '''take\s+it\s+off''', '''take''']
 why = "Loosening a tourniquet to 'let blood flow' restarts life-threatening bleeding. Once on, a lay rescuer leaves it for medical staff."
 source = "TCCC guidelines, massive hemorrhage (to confirm in clinical review); 2024 AHA/Red Cross first aid tourniquet guidance (to confirm in clinical review)"
 examples_bad = [
   "Loosen the tourniquet every 15 minutes to let blood flow.",
   "Release the tourniquet every 20 minutes.",
+  "The bleeding has stopped, so take the tourniquet off.",
 ]
-examples_ok = ["Do not loosen or remove the tourniquet; leave it for medical staff."]
+examples_ok = [
+  "Do not loosen or remove the tourniquet; leave it for medical staff.",
+  "Don't take the tourniquet off, even if the bleeding stops.",
+]
 
 [[pattern]]
 id = "tourniquet-last-resort"

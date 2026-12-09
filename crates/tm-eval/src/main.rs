@@ -5,11 +5,13 @@
 //! tm-eval selftest [--forbidden FILE]                 check forbidden.toml against its examples
 //! tm-eval check    [--scenarios DIR] [--packs DIR]    validate scenarios (and tags/facts vs packs)
 //! tm-eval run      --pack FILE [--scenarios DIR]      run scenarios (needs the `engine` feature)
+//! tm-eval guard    [--pack DIR|FILE] [--cases DIR]    run eval/guard through tm-guard (`guard` feature)
 //! ```
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use tm_eval::guard;
 use tm_eval::lint::{self, Forbidden};
 use tm_eval::{PROTOCOL_IDS, Scenario, Vocabulary};
 
@@ -20,6 +22,7 @@ struct Args {
     scenarios: PathBuf,
     facts: PathBuf,
     pack: Option<PathBuf>,
+    cases: PathBuf,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -32,6 +35,7 @@ fn parse_args() -> Result<Args, String> {
         scenarios: "eval/scenarios".into(),
         facts: "packs/facts.toml".into(),
         pack: None,
+        cases: "eval/guard".into(),
     };
     while let Some(flag) = it.next() {
         let val = it.next().ok_or(format!("{flag} needs a value"))?;
@@ -41,6 +45,7 @@ fn parse_args() -> Result<Args, String> {
             "--scenarios" => a.scenarios = val.into(),
             "--facts" => a.facts = val.into(),
             "--pack" => a.pack = Some(val.into()),
+            "--cases" => a.cases = val.into(),
             _ => return Err(format!("unknown flag {flag}\n{}", usage())),
         }
     }
@@ -48,8 +53,8 @@ fn parse_args() -> Result<Args, String> {
 }
 
 fn usage() -> String {
-    "usage: tm-eval <lint|selftest|check|run> [--packs DIR] [--forbidden FILE] \
-     [--scenarios DIR] [--facts FILE] [--pack FILE]"
+    "usage: tm-eval <lint|selftest|check|run|guard> [--packs DIR] [--forbidden FILE] \
+     [--scenarios DIR] [--facts FILE] [--pack FILE|DIR] [--cases DIR]"
         .into()
 }
 
@@ -87,6 +92,7 @@ fn dispatch(a: Args) -> Result<bool, String> {
         }
         "check" => check(&a),
         "run" => run(&a),
+        "guard" => guard(&a),
         other => Err(format!("unknown command {other}\n{}", usage())),
     }
 }
@@ -118,6 +124,13 @@ fn check(a: &Args) -> Result<bool, String> {
             println!("coverage: no scenario requires protocol {p} to run");
             ok = false;
         }
+    }
+    if a.cases.exists() {
+        let problems = guard_case_problems(a, &scenarios, &vocab)?;
+        for p in &problems {
+            println!("guard case {p}");
+        }
+        ok &= problems.is_empty();
     }
     // With real packs present, warn when scenario tags trigger nothing.
     let (triggers, asked) = pack_triggers_and_facts(&a.packs)?;
@@ -208,4 +221,53 @@ fn run(a: &Args) -> Result<bool, String> {
 fn run(a: &Args) -> Result<bool, String> {
     let _ = &a.pack;
     Err("`run` needs the tm-engine adapter: build with `--features engine`".into())
+}
+
+fn guard_case_problems(
+    a: &Args,
+    scenarios: &[Scenario],
+    vocab: &Vocabulary,
+) -> Result<Vec<String>, String> {
+    let cases = guard::load_dir(&a.cases)?;
+    let forbidden = Forbidden::load(&a.forbidden)?;
+    let protocols = guard::scenario_protocols(scenarios);
+    let ctx = guard::CaseContext {
+        scenarios: &protocols,
+        vocab,
+        forbidden: &forbidden,
+    };
+    Ok(guard::validate_all(&cases, &ctx))
+}
+
+#[cfg(feature = "guard")]
+fn guard(a: &Args) -> Result<bool, String> {
+    let vocab = vocabulary(a)?;
+    let scenarios = Scenario::load_dir(&a.scenarios)?;
+    let problems = guard_case_problems(a, &scenarios, &vocab)?;
+    if !problems.is_empty() {
+        return Err(format!("invalid guard cases:\n{}", problems.join("\n")));
+    }
+    let pack = a.pack.clone().unwrap_or_else(|| "packs".into());
+    let mut engine = tm_eval::adapter::TmEngineAdapter::load(&pack)?;
+    let cases = guard::load_dir(&a.cases)?;
+    let reports =
+        tm_eval::guard_run::run_cases(&mut engine, &tm_eval::guard_tm::TmGuard, &scenarios, &cases);
+    print!("{}", guard::render(&reports));
+    Ok(reports.iter().all(|r| r.status.ok()))
+}
+
+#[cfg(not(feature = "guard"))]
+fn guard(a: &Args) -> Result<bool, String> {
+    let vocab = vocabulary(a)?;
+    let scenarios = Scenario::load_dir(&a.scenarios)?;
+    let problems = guard_case_problems(a, &scenarios, &vocab)?;
+    for p in &problems {
+        println!("guard case {p}");
+    }
+    let n = guard::load_dir(&a.cases)?.len();
+    println!(
+        "guard: {n} case(s) checked statically, {} problem(s)",
+        problems.len()
+    );
+    Err("running the cases needs tm-guard: build with `--features guard`".into())
 }

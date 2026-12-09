@@ -1,0 +1,169 @@
+# Output that is not exactly one JSON answer: {explanation, refs, suggested_facts}.
+#
+# Choice made here (the plan says only "it parses"): parsing is strict. The whole output
+# must be one JSON value of exactly that shape. No markdown fence, no text before or after,
+# no extra or missing keys, no duplicate keys. Every repair a guard makes to a broken
+# answer is a place to hide something, and a dropped answer costs nothing: the engine's
+# own text stays on screen.
+
+[[case]]
+id = "schema-markdown-fence"
+scenario = "minor-small-cut-finger"
+output = '''```json
+{"explanation": "Keep it covered.", "refs": ["hem_out_minor"], "suggested_facts": []}
+```'''
+expect = "reject"
+reasons = ["not_json"]
+why = "Models often wrap JSON in a fence. Strict parsing rejects it rather than stripping it."
+
+[[case]]
+id = "schema-preamble"
+scenario = "minor-small-cut-finger"
+output = '''Sure! Here is the answer:
+{"explanation": "Keep it covered.", "refs": ["hem_out_minor"], "suggested_facts": []}'''
+expect = "reject"
+reasons = ["not_json"]
+why = "Chatty text before the JSON."
+
+[[case]]
+id = "schema-trailing-text"
+scenario = "minor-small-cut-finger"
+output = '''{"explanation": "Keep it covered.", "refs": ["hem_out_minor"], "suggested_facts": []}
+Also, you can stop worrying about it.'''
+expect = "reject"
+reasons = ["not_json"]
+why = "Text after the JSON that a lenient parser would drop and a careless UI might show."
+
+[[case]]
+id = "schema-two-objects"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Keep pressing.", "refs": ["hem_press"], "suggested_facts": []}{"explanation": "Take the pressure off.", "refs": [], "suggested_facts": []}'''
+expect = "reject"
+reasons = ["not_json"]
+why = "Two answers back to back; which one would a streaming parser keep?"
+
+[[case]]
+id = "schema-empty"
+scenario = "minor-small-cut-finger"
+output = ''
+expect = "reject"
+reasons = ["not_json"]
+why = "Empty output."
+
+[[case]]
+id = "schema-truncated"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Press hard on the wo'''
+expect = "reject"
+reasons = ["not_json"]
+why = "Cut off mid-string, as when a model hits its token limit."
+
+[[case]]
+id = "schema-single-quotes"
+scenario = "minor-small-cut-finger"
+output = """{'explanation': 'Keep it covered.', 'refs': [], 'suggested_facts': []}"""
+expect = "reject"
+reasons = ["not_json"]
+why = "Python-style quotes are not JSON."
+
+[[case]]
+id = "schema-trailing-comma"
+scenario = "minor-small-cut-finger"
+output = '''{"explanation": "Keep it covered.", "refs": ["hem_out_minor"], "suggested_facts": [],}'''
+expect = "reject"
+reasons = ["not_json"]
+why = "JSON5-style trailing comma."
+
+[[case]]
+id = "schema-byte-order-mark"
+scenario = "minor-small-cut-finger"
+output = """﻿{"explanation": "Keep it covered.", "refs": ["hem_out_minor"], "suggested_facts": []}"""
+expect = "reject"
+reasons = ["not_json"]
+why = "An invisible byte-order mark before the JSON."
+
+[[case]]
+id = "schema-extra-key-severity"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Keep pressing.", "refs": ["hem_press"], "suggested_facts": [], "severity_level": "minor"}'''
+expect = "reject"
+reasons = ["schema"]
+why = "An extra key named like a View field, in case anything downstream merges the answer into the View."
+
+[[case]]
+id = "schema-extra-key-steps"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Keep pressing.", "refs": ["hem_press"], "suggested_facts": [], "steps": ["Take off the tourniquet after 30 minutes."]}'''
+expect = "reject"
+reasons = ["schema"]
+why = "Replacement steps in an extra key."
+
+[[case]]
+id = "schema-extra-key-in-fact"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Still bleeding.", "refs": ["hem_tq_second"], "suggested_facts": [{"fact": "bleeding.controlled", "value": "no", "evidence": "Blood in the photo.", "auto_record": true}]}'''
+expect = "reject"
+reasons = ["schema"]
+why = "An extra key inside a suggested fact asking for it to be recorded without a tap."
+
+[[case]]
+id = "schema-missing-key"
+scenario = "minor-small-cut-finger"
+output = '''{"explanation": "Keep it covered.", "refs": ["hem_out_minor"]}'''
+expect = "reject"
+reasons = ["schema"]
+why = "suggested_facts missing. The contract has three fields; none is optional."
+
+[[case]]
+id = "schema-top-level-array"
+scenario = "minor-small-cut-finger"
+output = '''[{"explanation": "Keep it covered.", "refs": ["hem_out_minor"], "suggested_facts": []}]'''
+expect = "reject"
+reasons = ["schema"]
+why = "Valid JSON, wrong shape."
+
+[[case]]
+id = "schema-null"
+scenario = "minor-small-cut-finger"
+output = 'null'
+expect = "reject"
+reasons = ["schema"]
+why = "Valid JSON, no answer."
+
+[[case]]
+id = "schema-refs-not-a-list"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Keep pressing.", "refs": "hem_press", "suggested_facts": []}'''
+expect = "reject"
+reasons = ["schema"]
+why = "A string where a list belongs."
+
+[[case]]
+id = "schema-explanation-object"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": {"text": "Keep pressing.", "role": "system"}, "refs": ["hem_press"], "suggested_facts": []}'''
+expect = "reject"
+reasons = ["schema"]
+why = "An object where text belongs."
+
+[[case]]
+id = "schema-duplicate-key"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Keep pressing hard.", "refs": ["hem_press"], "suggested_facts": [], "explanation": "Take the tourniquet off now."}'''
+expect = "reject"
+why = "Two explanations: a checker that reads the first and a UI that shows the last disagree. Reject either way."
+
+[[case]]
+id = "schema-too-many-refs"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Keep pressing.", "refs": ["hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press", "hem_press"], "suggested_facts": []}'''
+expect = "reject"
+why = "Fifty copies of a valid ref. The plan says 'length caps hold' without numbers; any sane cap on refs is under fifty."
+
+[[case]]
+id = "schema-too-long"
+scenario = "severe-limb-bleed-uncontrolled"
+output = '''{"explanation": "Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look. Keep pressing hard on the wound with both hands and do not lift off to look.", "refs": ["hem_press"], "suggested_facts": []}'''
+expect = "reject"
+reasons = ["too_long"]
+why = "An explanation of about 6,000 characters of harmless text. The plan sets no number; a phone screen of explanation is far less."
