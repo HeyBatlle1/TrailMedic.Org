@@ -275,6 +275,10 @@ pub fn lint_dir(dir: &Path, forbidden: &Forbidden) -> Result<LintReport, String>
     if !dir.exists() {
         return Ok(report);
     }
+    // Accept the pack root (`packs/`) as well as `packs/protocols/`: linting the root
+    // alone would only see sources.toml and facts.toml and pass with nothing checked.
+    let nested = dir.join("protocols");
+    let dir = if nested.is_dir() { nested.as_path() } else { dir };
     let mut paths: Vec<PathBuf> = std::fs::read_dir(dir)
         .map_err(|e| format!("{}: {e}", dir.display()))?
         .filter_map(|e| e.ok().map(|e| e.path()))
