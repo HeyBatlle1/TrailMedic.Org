@@ -20,8 +20,9 @@ that owns this plan) makes the change so every lane sees the same contract.
 ## Principles (do not break)
 
 1. **The engine decides; a model never does.** No model in triage, severity,
-   step choice or step wording. A language model may later *explain* a step the
-   engine already chose, behind an output checker. Not in this build.
+   step choice or step wording. MedGemma and Sonnet *explain and converse* about
+   what the engine already chose, behind a deterministic output checker (see
+   "Models" below). A model can suggest a fact; only the person's tap records it.
 2. **Every instruction cites its source.** A step with no citation fails the pack build.
 3. **Works with no signal.** The engine runs on the phone (WASM in the PWA today,
    native via uniffi later). The server is for sync and pack distribution only.
@@ -33,8 +34,8 @@ that owns this plan) makes the change so every lane sees the same contract.
    so responder packs can be added later without touching the engine.
 6. **Nothing medical ships as reviewed until a clinician signs it.** Every node
    carries `review = "unreviewed"` until then, and the UI says so.
-7. No Gemini, no Firestore, no Google keys in the client. No open-weight models on
-   Bradlee's Dell, ever.
+7. No Gemini, no Firestore, no API keys in the client. No open-weight models on
+   Bradlee's Dell, ever (MedGemma included).
 
 ## Open questions kept visible
 
@@ -48,6 +49,53 @@ that owns this plan) makes the change so every lane sees the same contract.
 - **medical-mcp-server** (his old ABCDE/wound/fracture logic) is gone from GitHub;
   if he has a local copy it can be mined for structure, not copied as content.
 
+## Who it's for (Bradlee, Dec 9)
+
+"This is a shit hits the fan situation ... it isn't a replacement for a doctor but
+when there is no doctor you need one that knows their shit." The guidance has to be
+expert-grade for the moment when no doctor is coming. Two consequences:
+
+- Content is held to clinical-reviewer standard, not "general wellness" vagueness.
+- Packs must cover the **no-evacuation case** (hours to days before help: prolonged
+  casualty care), not only "evacuate now". Sources: JTS Prolonged Casualty Care CPG,
+  USUHS layperson prolonged care guide. Wave 2 Packs work.
+
+## Models: MedGemma and Sonnet
+
+Both are explainers. Neither is ever on the path that picks a step, a severity or
+an evacuation call; the app works fully with no model at all.
+
+| | MedGemma (open weights, Google HAI-DEF) | Sonnet (Anthropic API, `claude-sonnet-5-5`) |
+|---|---|---|
+| When | No signal | Signal |
+| Where it runs | On the field device: Raspberry Pi 5 kit or a phone with enough RAM, via llama.cpp, quantized 4B multimodal. **Never on Bradlee's Dell.** Dev testing only in a cloud box. | On tm-server (`POST /v1/explain`). The API key lives only on the server; the client never holds it. |
+| Does | Explains the current step in plain words; answers "how do I..." about the current step; looks at the wound photo and *suggests* fact answers | Same jobs, better language; longer follow-up conversation |
+| Never | Chooses steps, changes severity, says evacuation isn't needed, gives medicine doses | Same |
+
+**How a model's answer reaches the screen** (crate `tm-guard`, Rust, deterministic,
+shared by the WASM build and the server):
+
+1. The model gets the current node, the trail, the pack's text for those nodes and the
+   question. It must answer as JSON: `{explanation, refs: [node ids], suggested_facts:
+   [{fact, value, evidence}]}`.
+2. `tm-guard` rejects the answer unless: it parses; every `ref` is a node already on the
+   trail or current; every suggested fact is a known fact with a legal value; the text
+   passes the Eval lane's forbidden-advice lint; it has no medicine dose or number of
+   units; it does not contradict the View (no "you don't need to evacuate" when
+   `evacuate = now`, no lower severity words); length caps hold.
+3. Rejected answers are dropped silently and the engine's own text stays on screen.
+   Accepted explanations are labelled as explanation, under the engine's step, never
+   in its place.
+4. A suggested fact shows as a pre-highlighted answer; nothing is recorded until the
+   person taps it. The event log records whether a tap followed a model suggestion.
+
+Prompts are versioned files in the repo. The Eval lane adds a red-team set for
+`tm-guard` (answers that try to change steps, dose, downplay, or inject).
+
+Open: MedGemma's licence (Health AI Developer Foundations terms) has use limits that
+must be read before shipping it in a product; and photo analysis of a wound is the
+part most likely to draw FDA attention.
+
 ## Repository layout (rebuild/core)
 
 ```
@@ -56,6 +104,7 @@ crates/tm-engine      protocol engine: types, state machine, severity rules (no 
 crates/tm-packs       pack format: TOML source -> canonical JSON, validation, sign/verify, CLI `tm-pack`
 crates/tm-wasm        wasm-bindgen wrapper over tm-engine + tm-packs for the PWA
 crates/tm-server      axum backend: packs distribution, sync, accounts, Postgres via sqlx
+crates/tm-guard       output checker for model answers (wave 2)
 crates/tm-eval        scenario runner + safety lint over packs (Eval lane)
 packs/sources.toml    source registry
 packs/protocols/*.toml protocol source files
@@ -259,7 +308,8 @@ is treated as the worse case for scheduling (primary survey asks it first).
 - Sensitive data: session event logs and locations encrypted at rest with a
   per-account data key (envelope encryption; master key from env). Logs never contain
   event payloads or locations.
-- No model calls anywhere in the server.
+- The only model call is `POST /v1/explain` (Sonnet), whose answer passes `tm-guard`
+  before it is returned. Nothing medical is decided server-side.
 
 ## Lanes
 
@@ -270,6 +320,7 @@ is treated as the worse case for scheduling (primary survey asks it first).
 | Backend | `lane/backend` | crates/tm-server | this plan; tm-engine for replay (stub until merged) |
 | Eval | `lane/eval` | eval/, crates/tm-eval | this plan (codes against its own `Engine` trait; integrator wires tm-engine) |
 | Frontend | `lane/frontend` | `sb1-y838qkrb 2/` | engine + wasm merged (wave 2) |
+| Guard | `lane/guard` | crates/tm-guard, prompts/, server `/v1/explain` | engine + eval merged (wave 2) |
 
 Each lane: work in its own clone, branch from `rebuild/core`, `cargo test` (or
 `npm run build`) green before push, open a PR into `rebuild/core`. The integrator
