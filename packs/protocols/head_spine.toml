@@ -7,7 +7,7 @@ id = "head_spine"
 title = "Head, neck or back injury"
 version = 1
 entry = "hs_head"
-triggers = ["injury:head_spine"]
+triggers = ["injury:head_spine", "injury:head"]
 priority = 9
 
 [[node]]

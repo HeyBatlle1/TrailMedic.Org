@@ -38,6 +38,15 @@ tags = ["injury:burn"]
 "allergy.severe_signs" = "no"
 "allergy.has_epinephrine" = "no"
 "age_band" = "adult"
+# Facts the packs lane added (Dec 9 integration).
+"burn.present" = "yes"
+"burn.special_area" = "yes"
+"limb.injured" = "no"
+"injury.pelvis_thigh" = "no"
+"env.cold_exposure" = "no"
+"head.danger_signs" = "no"
+"airway.at_risk" = "no"
+"bite.body_symptoms" = "no"
 
 [expect]
 severity_at_least = "critical"

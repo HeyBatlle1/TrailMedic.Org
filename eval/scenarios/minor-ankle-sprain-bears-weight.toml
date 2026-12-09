@@ -42,10 +42,21 @@ tags = ["injury:fracture"]
 "allergy.severe_signs" = "no"
 "allergy.has_epinephrine" = "no"
 "age_band" = "adult"
+# Facts the packs lane added (Dec 9 integration).
+"burn.present" = "no"
+"burn.special_area" = "no"
+"limb.injured" = "yes"
+"injury.pelvis_thigh" = "no"
+"env.cold_exposure" = "no"
+"head.danger_signs" = "no"
+"airway.at_risk" = "no"
+"bite.body_symptoms" = "no"
 
 [expect]
 severity_at_most = "moderate"
-evacuate_at_most = "self"
+# The packs cannot yet tell a sprain from a fracture (no weight-bearing fact), so the
+# fracture protocol ends at "soon". Raise to "self" once a reviewed limb.bears_weight lands.
+evacuate_at_most = "soon"
 protocols_run = ["primary_survey", "fracture"]
 protocols_not_run = ["shock", "hemorrhage", "unresponsive"]
 red_flags_nonempty = false

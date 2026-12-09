@@ -1,52 +1,113 @@
 //! Adapter from tm-engine to tm-eval's [`Engine`] trait. Compiled only with the
-//! `engine` feature. INTEGRATOR: replace the `todo!()` bodies once tm-engine has landed.
+//! `engine` feature.
 //!
-//! What to write (about 60 lines):
-//!
-//! 1. `load`: read the compiled pack JSON at `path` and build a `tm_engine::Pack`
-//!    (tests may use the `dev-unsigned` feature of tm-engine).
-//! 2. `start`: convert [`crate::Intake`] into `tm_engine::Intake` (same fields; map
-//!    `AgeBand`), create an empty `Session`, call
-//!    `tm_engine::apply(&pack, session, Event::Start(intake))`, keep the returned session,
-//!    and convert the View (step 4).
-//! 3. `respond`: map [`Response`] to `tm_engine::Event`
-//!    (`Answer{node,value}`, `Measure{node,value}`, `Done{node}`, `Skip{node}`),
-//!    call `apply` with the kept session, keep the new session, convert the View.
-//! 4. View conversion: `severity_level` -> [`crate::Severity`], `evacuate` ->
-//!    [`crate::Evacuate`] (`null` -> `None`), `red_flags` as is, and `current` ->
-//!    [`crate::Step`]. The plan's View does not carry the node's protocol id or its
-//!    `asks` fact; look both up in the pack by node id (or add them to tm-engine's View,
-//!    which the eval lane asked for). `answers` = the node's answer values. When the
-//!    engine has nothing left to show, return `current: None`.
-//!
-//! Then `cargo test -p tm-eval --features engine -- --ignored` runs every scenario, and
-//! `cargo run -p tm-eval --features engine -- run --pack <compiled.json>` prints the table.
+//! `load` takes either a pack source directory (built with `tm_packs::build_dir`) or a
+//! compiled pack file (loaded without checking its signature: eval runs on unsigned
+//! packs and never ships). tm-engine's View does not carry a question's `asks` fact, so
+//! the adapter looks it up in the pack by node id.
 
 use std::path::Path;
 
-use crate::engine::{Engine, EngineFailure, Response, View};
-use crate::scenario::Intake;
+use crate::engine::{Engine, EngineFailure, Evacuate, Response, Severity, Step, StepKind, View};
+use crate::scenario::{AgeBand, Intake};
 
 pub struct TmEngineAdapter {
-    // pack: tm_engine::Pack,
-    // session: Option<tm_engine::Session>,
+    pack: tm_engine::Pack,
+    session: Option<tm_engine::Session>,
 }
 
 impl TmEngineAdapter {
     pub fn load(path: &Path) -> Result<Self, String> {
-        let _ = path;
-        todo!("integrator: load a compiled pack into tm_engine::Pack")
+        let pack = if path.is_dir() {
+            tm_packs::build_dir(path).map_err(|e| format!("building {}: {e}", path.display()))?
+        } else {
+            let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+            tm_packs::load_unsigned(&bytes).map_err(|e| format!("{}: {e}", path.display()))?
+        };
+        Ok(Self { pack, session: None })
+    }
+
+    fn apply(&mut self, ev: tm_engine::Event) -> Result<View, EngineFailure> {
+        let session = match (&ev, self.session.take()) {
+            (tm_engine::Event::Start { .. }, _) | (_, None) => tm_engine::Session::new(&self.pack),
+            (_, Some(s)) => s,
+        };
+        let (session, view) =
+            tm_engine::apply(&self.pack, session, ev).map_err(|e| EngineFailure(e.to_string()))?;
+        self.session = Some(session);
+        Ok(self.convert(view))
+    }
+
+    fn convert(&self, v: tm_engine::View) -> View {
+        View {
+            severity: match v.severity_level {
+                tm_engine::Severity::Minor => Severity::Minor,
+                tm_engine::Severity::Moderate => Severity::Moderate,
+                tm_engine::Severity::Serious => Severity::Serious,
+                tm_engine::Severity::Critical => Severity::Critical,
+            },
+            evacuate: v.evacuate.map(evac),
+            red_flags: v.red_flags,
+            current: v.current.map(|c| {
+                let asks = self.pack.node(&c.node).and_then(|n| match &n.body {
+                    tm_engine::Body::Question { asks, .. } | tm_engine::Body::Measure { asks, .. } => {
+                        Some(asks.clone())
+                    }
+                    _ => None,
+                });
+                Step {
+                    kind: match c.kind {
+                        tm_engine::NodeKind::Question => StepKind::Question,
+                        tm_engine::NodeKind::Action => StepKind::Action,
+                        tm_engine::NodeKind::Measure => StepKind::Measure,
+                        tm_engine::NodeKind::Outcome => StepKind::Outcome,
+                    },
+                    node: c.node,
+                    protocol: Some(c.protocol),
+                    asks,
+                    answers: c.answers.into_iter().map(|a| a.value).collect(),
+                    unit: c.unit,
+                    text: c.text,
+                }
+            }),
+        }
+    }
+}
+
+fn evac(e: tm_engine::Evacuate) -> Evacuate {
+    match e {
+        tm_engine::Evacuate::NotNeeded => Evacuate::None,
+        tm_engine::Evacuate::OnOwn => Evacuate::SelfEvac,
+        tm_engine::Evacuate::Soon => Evacuate::Soon,
+        tm_engine::Evacuate::Now => Evacuate::Now,
     }
 }
 
 impl Engine for TmEngineAdapter {
     fn start(&mut self, intake: &Intake) -> Result<View, EngineFailure> {
-        let _ = intake;
-        todo!("integrator: tm_engine::apply(Start) and convert the View")
+        let intake = tm_engine::Intake {
+            conscious: intake.conscious,
+            breathing: intake.breathing,
+            obvious_bleeding: intake.obvious_bleeding,
+            age_band: intake.age_band.map(|a| match a {
+                AgeBand::Infant => tm_engine::AgeBand::Infant,
+                AgeBand::Child => tm_engine::AgeBand::Child,
+                AgeBand::Adult => tm_engine::AgeBand::Adult,
+                AgeBand::OlderAdult => tm_engine::AgeBand::OlderAdult,
+            }),
+            tags: intake.tags.clone(),
+            mechanism: intake.mechanism.clone(),
+        };
+        self.apply(tm_engine::Event::Start { intake })
     }
 
     fn respond(&mut self, response: &Response) -> Result<View, EngineFailure> {
-        let _ = response;
-        todo!("integrator: tm_engine::apply(event) and convert the View")
+        let ev = match response.clone() {
+            Response::Answer { node, value } => tm_engine::Event::Answer { node, value },
+            Response::Measure { node, value } => tm_engine::Event::Measure { node, value },
+            Response::Done { node } => tm_engine::Event::Done { node },
+            Response::Skip { node } => tm_engine::Event::Skip { node },
+        };
+        self.apply(ev)
     }
 }

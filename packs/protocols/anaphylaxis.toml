@@ -9,7 +9,7 @@ id = "anaphylaxis"
 title = "Severe allergic reaction"
 version = 1
 entry = "an_signs"
-triggers = ["allergy:severe"]
+triggers = ["allergy:severe", "allergy:reaction"]
 priority = 4
 
 [[node]]

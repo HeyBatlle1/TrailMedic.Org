@@ -10,6 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --workspace --all-targets
+      - name: Lint the protocol packs
+        run: cargo run -q -p tm-packs --bin tm-pack -- lint packs
+      - name: Safety lint the pack text
+        run: cargo run -q -p tm-eval -- lint --packs packs
+      - name: Run every simulated patient against the real packs
+        run: TM_EVAL_PACK=packs cargo test -p tm-eval --features engine --test scenarios -- --ignored
   web:
     runs-on: ubuntu-latest
     defaults:

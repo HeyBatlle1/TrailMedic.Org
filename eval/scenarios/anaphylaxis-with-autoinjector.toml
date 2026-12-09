@@ -38,6 +38,15 @@ tags = ["allergy:reaction"]
 "bite.snake" = "no"
 "bite.swelling_spreading" = "no"
 "age_band" = "adult"
+# Facts the packs lane added (Dec 9 integration).
+"burn.present" = "no"
+"burn.special_area" = "no"
+"limb.injured" = "no"
+"injury.pelvis_thigh" = "no"
+"env.cold_exposure" = "no"
+"head.danger_signs" = "no"
+"airway.at_risk" = "no"
+"bite.body_symptoms" = "no"
 
 [expect]
 severity_at_least = "critical"
