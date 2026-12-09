@@ -1,0 +1,16 @@
+[protocol]
+id = "tie_alpha"
+title = "Fixture tie alpha"
+version = 1
+entry = "ta_out"
+triggers = ["fx:tie"]
+priority = 20
+
+[[node]]
+id = "ta_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+text = "Fixture outcome: alpha"
+cite = [{ source = "fixture-src", locator = "Section 12" }]
+evacuate = "none"

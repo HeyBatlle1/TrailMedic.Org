@@ -1,0 +1,52 @@
+# Fixture protocol queued from an intake tag; runs before loop_check (priority 5 < 10).
+[protocol]
+id = "intake_tag"
+title = "Fixture intake-tag protocol"
+version = 1
+entry = "it_b"
+triggers = ["fx:intake", "intake:unresponsive"]
+priority = 5
+
+[[node]]
+id = "it_b"
+kind = "question"
+level = "lay"
+review = "unreviewed"
+text = "Fixture question B"
+asks = "fx.b"
+cite = [{ source = "fixture-src", locator = "Section 10" }]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "it_next"
+  severity = "moderate"
+  add_tags = ["fx:loop"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "it_out"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "it_next"
+  severity = "moderate"
+  add_tags = ["fx:loop"]
+
+[[node]]
+id = "it_next"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+text = "Fixture later step"
+cite = [{ source = "fixture-ref", locator = "p. 9" }]
+next = "it_out"
+bucket = "next"
+
+[[node]]
+id = "it_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+text = "Fixture outcome: intake protocol done"
+cite = [{ source = "fixture-src", locator = "Section 11" }]
+evacuate = "none"
