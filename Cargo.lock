@@ -7,6 +7,10 @@ name = "tm-engine"
 version = "0.1.0"
 
 [[package]]
+name = "tm-eval"
+version = "0.1.0"
+
+[[package]]
 name = "tm-packs"
 version = "0.1.0"
 

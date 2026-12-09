@@ -56,6 +56,7 @@ crates/tm-engine      protocol engine: types, state machine, severity rules (no 
 crates/tm-packs       pack format: TOML source -> canonical JSON, validation, sign/verify, CLI `tm-pack`
 crates/tm-wasm        wasm-bindgen wrapper over tm-engine + tm-packs for the PWA
 crates/tm-server      axum backend: packs distribution, sync, accounts, Postgres via sqlx
+crates/tm-eval        scenario runner + safety lint over packs (Eval lane)
 packs/sources.toml    source registry
 packs/protocols/*.toml protocol source files
 eval/scenarios/*.toml golden scenarios (input events -> expected output)
@@ -145,6 +146,61 @@ Validation (`tm-pack build`, a build failure, not a warning):
 - `level` and `review` present on every node
 - ids are `[a-z0-9_]+`, unique per pack
 
+### Facts: what a question asks about
+
+Every `question` and `measure` node names the patient fact it asks about:
+`asks = "bleeding.severe"`. Facts live in `packs/facts.toml` (owned by the Packs
+lane; the starting list below is fixed so Eval can write scenarios in parallel).
+Because questions are keyed to facts, a test scenario is a simulated patient (a
+fact sheet), not a script of node ids, and survives content rewrites.
+
+```toml
+[[fact]]
+key = "bleeding.severe"
+kind = "bool"            # bool -> answers yes | no | unsure ; enum -> listed values + unsure ; number -> measure
+text = "Blood spurting, pouring, or soaking through clothing quickly"
+```
+
+Rules: every `question` node offers an `unsure` answer, and `unsure` must route to
+the same branch as the worse answer (validator checks it lands on the same `next`
+as the answer with the highest `severity`). Answer `value` for bool facts is
+`yes | no | unsure`.
+
+Starting fact vocabulary:
+
+| key | kind | values / unit |
+|---|---|---|
+| scene.safe | bool | |
+| responsive | bool | responds to voice or touch |
+| breathing.normal | bool | |
+| breathing.rate | number | breaths_per_min |
+| airway.choking | bool | can't speak/cough/breathe, hands at throat |
+| bleeding.severe | bool | |
+| bleeding.location | enum | limb, junctional, torso, head_neck |
+| bleeding.controlled | bool | after firm direct pressure |
+| shock.signs | bool | pale/cold/clammy skin, fast weak pulse, confused or very drowsy |
+| mental.altered | bool | confused, drowsy, not acting normally |
+| head.injury | bool | blow to head |
+| spine.mechanism | bool | fall above standing height, high-speed impact, diving |
+| fracture.deformity | bool | |
+| fracture.open | bool | bone through skin or wound over the break |
+| limb.circulation_ok | bool | below the injury: warm, normal color, can feel touch |
+| burn.large | bool | larger than the person's palm x 10, or circles a limb |
+| burn.face_airway | bool | face, neck, singed nose hair, hoarse voice |
+| cold.shivering | bool | |
+| cold.signs_severe | bool | shivering stopped while still cold, confused, stumbling |
+| heat.signs | bool | hot skin, heavy sweating or none, cramps, headache |
+| heat.mental_altered | bool | confused, collapsed, seizure in the heat |
+| bite.snake | bool | |
+| bite.swelling_spreading | bool | |
+| allergy.severe_signs | bool | swelling face/tongue, wheeze, trouble breathing after exposure |
+| allergy.has_epinephrine | bool | the person's own prescribed auto-injector is present |
+| age_band | enum | infant, child, adult, older_adult (intake) |
+
+Protocol ids (Packs lane writes them; Eval expects these names): `primary_survey`,
+`hemorrhage`, `shock`, `choking`, `unresponsive`, `head_spine`, `fracture`,
+`burns`, `hypothermia`, `heat_illness`, `envenomation`, `anaphylaxis`.
+
 Compiled form: canonical JSON (keys sorted, no insignificant whitespace), SHA-256
 over those bytes is the **pack hash**, Ed25519 signature over the hash. A compiled
 pack is `{ "pack": {...}, "hash": "<hex>", "sig": "<hex>", "key_id": "<hex>" }`.
@@ -212,7 +268,7 @@ is treated as the worse case for scheduling (primary survey asks it first).
 | Engine | `lane/engine` | crates/tm-engine, crates/tm-packs, crates/tm-wasm | this plan |
 | Packs | `lane/packs` | packs/, docs/CLINICAL-REVIEW.md | this plan (format) |
 | Backend | `lane/backend` | crates/tm-server | this plan; tm-engine for replay (stub until merged) |
-| Eval | `lane/eval` | eval/ | this plan |
+| Eval | `lane/eval` | eval/, crates/tm-eval | this plan (codes against its own `Engine` trait; integrator wires tm-engine) |
 | Frontend | `lane/frontend` | `sb1-y838qkrb 2/` | engine + wasm merged (wave 2) |
 
 Each lane: work in its own clone, branch from `rebuild/core`, `cargo test` (or

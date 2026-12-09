@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/tm-engine", "crates/tm-packs", "crates/tm-wasm", "crates/tm-server"]
+members = ["crates/tm-engine", "crates/tm-packs", "crates/tm-wasm", "crates/tm-server", "crates/tm-eval"]
 
 [workspace.package]
 edition = "2024"
