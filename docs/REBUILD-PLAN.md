@@ -311,6 +311,69 @@ is treated as the worse case for scheduling (primary survey asks it first).
 - The only model call is `POST /v1/explain` (Sonnet), whose answer passes `tm-guard`
   before it is returned. Nothing medical is decided server-side.
 
+## As built (wave 1, merged Dec 9)
+
+Where the code differs from the sections above, the code wins and this list says how.
+
+**Pack format and engine**
+- Recheck loops need `recheck = true`, `max_visits` and `after_max` (the node to go to
+  when the loop runs out). Every question offers `unsure`, routed like its worst answer:
+  the answer marked `worst = true`, or the single highest severity.
+- Measure ranges end in a catch-all range. Numbers are stored as integer "milli" values
+  (x1000) so the canonical JSON never holds a float.
+- The signature covers `"trailmedic-pack-v1:" + hash`. `key_id` is the first 8 bytes of
+  SHA-256 of the public key.
+- Events are internally tagged JSON: `{"type": "answer", "node": ..., "value": ...}`.
+- Intake becomes tags (`intake:unresponsive`, `intake:not_breathing`, `intake:bleeding`,
+  `*_unknown`, `age:<band>`). `primary_survey` has priority 0 and always runs first.
+- No preemption: a protocol queued mid-protocol runs after the current one finishes.
+  The primary survey asks the life threats first, so the order still follows MARCH for a
+  responsive casualty (bleeding before breathing).
+- The View also carries `immediate_actions`, `assessment_steps`, `next_steps`, `trail`,
+  `done`, `pending_protocols`, `pack_hash`, `engine_version`, and per step `protocol`,
+  `level`, `review`, `visit`, `max_visits` and `cite`. Replay refuses a session recorded
+  against another pack (`pack_mismatch`).
+- Open: the View does not carry a question's `asks` fact (tm-eval looks it up in the
+  pack); evacuate should be the highest across every outcome reached.
+
+**Facts.** The packs added 8 facts to the starting 26: `burn.present`,
+`burn.special_area`, `limb.injured`, `injury.pelvis_thigh`, `env.cold_exposure`,
+`head.danger_signs`, `airway.at_risk`, `bite.body_symptoms`. Eval scenarios list them.
+Proposed, waiting for clinical review: `limb.bears_weight` (Ottawa ankle rule),
+`spine.neck_pain`, `spine.neuro_signs`.
+
+**Intake tag vocabulary** (a tag that matches no trigger does nothing):
+
+| Tag | Queues |
+|---|---|
+| `airway:choking` | choking |
+| `injury:bleeding` | hemorrhage |
+| `condition:unresponsive` | unresponsive |
+| `allergy:severe`, `allergy:reaction` | anaphylaxis (its first question sorts mild from severe) |
+| `condition:shock` | shock |
+| `env:heat` | heat_illness |
+| `env:cold` | hypothermia |
+| `bite:snake` | envenomation |
+| `injury:head_spine`, `injury:head` | head_spine |
+| `injury:burn` | burns |
+| `injury:fracture` | fracture |
+
+`injury:fall` is a mechanism, not a protocol; the primary survey asks about the spine.
+
+**Eval.** All 60 simulated patients pass against the real packs (`tm-eval run --pack
+packs`). CI runs pack lint, the text lint and every scenario on each push. The ankle
+sprain expects evacuate `soon` until `limb.bears_weight` is reviewed.
+
+**Server.**
+- Replay: `EngineReplayer` checks the pack's signature against `TM_PACK_PUBKEY` and runs
+  `tm_engine::replay`. With no key set, sessions are stored and not replayed.
+- Pack hashes on the server use tm-engine's canonicalizer.
+- `tm-pack build --key K --out pack.json --publish DIR packs` writes `<hash>.json`, then
+  `latest.json`, the layout tm-server reads from `TM_PACKS_DIR`.
+- Before any deploy (Bradlee): make the real signing key and keep it in the secrets
+  manager with an offline backup; generate `TM_MASTER_KEY` with an offline backup; pick
+  the passkey domain (`TM_RP_ID`); Railway Postgres; `TM_TRUSTED_PROXY_HOPS`.
+
 ## Lanes
 
 | Lane | Branch | Owns | Depends on |
