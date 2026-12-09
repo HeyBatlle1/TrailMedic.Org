@@ -1,0 +1,87 @@
+{
+  "severity_level": "critical",
+  "immediate_actions": [
+    "Fixture action one"
+  ],
+  "assessment_steps": [
+    "Fixture action two"
+  ],
+  "red_flags": [
+    "Fixture flag A",
+    "Fixture rate high"
+  ],
+  "next_steps": [
+    "Fixture outcome: primary done"
+  ],
+  "current": {
+    "protocol": "loop_check",
+    "protocol_title": "Fixture loop",
+    "node": "lp_act",
+    "kind": "action",
+    "text": "Fixture action two",
+    "answers": [],
+    "unit": null,
+    "evacuate": null,
+    "level": "lay",
+    "review": "unreviewed",
+    "visit": 1,
+    "max_visits": null,
+    "cite": [
+      {
+        "source": "fixture-src",
+        "title": "Fixture Source Manual",
+        "locator": "Section 6"
+      }
+    ]
+  },
+  "evacuate": "soon",
+  "trail": [
+    {
+      "protocol": "primary_survey",
+      "node": "ps_a",
+      "text": "Fixture question A",
+      "event": "answer",
+      "value": "yes",
+      "outcome": "Yes"
+    },
+    {
+      "protocol": "primary_survey",
+      "node": "ps_act",
+      "text": "Fixture action one",
+      "event": "done",
+      "value": null,
+      "outcome": "done"
+    },
+    {
+      "protocol": "primary_survey",
+      "node": "ps_rate",
+      "text": "Fixture measure: count the rate",
+      "event": "measure",
+      "value": "31.25",
+      "outcome": "31.25 per_min"
+    },
+    {
+      "protocol": "primary_survey",
+      "node": "ps_out",
+      "text": "Fixture outcome: primary done",
+      "event": "done",
+      "value": null,
+      "outcome": "acknowledged"
+    },
+    {
+      "protocol": "loop_check",
+      "node": "lp_color",
+      "text": "Fixture question: which colour",
+      "event": "skip",
+      "value": "unsure",
+      "outcome": "skipped, treated as: Not sure"
+    }
+  ],
+  "done": false,
+  "pending_protocols": [
+    "tie_alpha",
+    "tie_beta"
+  ],
+  "pack_hash": "8364f077283e5a761fabfe89129088bbd4e310b749fbbe56150adfad6fa52151",
+  "engine_version": "0.1.0"
+}

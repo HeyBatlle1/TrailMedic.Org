@@ -1,0 +1,91 @@
+# Fixture protocol with an enum question and a bounded recheck loop.
+[protocol]
+id = "loop_check"
+title = "Fixture loop"
+version = 1
+entry = "lp_color"
+triggers = ["fx:loop"]
+priority = 10
+
+[[node]]
+id = "lp_color"
+kind = "question"
+level = "lay"
+review = "unreviewed"
+text = "Fixture question: which colour"
+asks = "fx.color"
+cite = [{ source = "fixture-src", locator = "Section 5" }]
+  [[node.answer]]
+  value = "red"
+  label = "Red"
+  next = "lp_act"
+  severity = "serious"
+  red_flag = "Fixture flag red"
+  [[node.answer]]
+  value = "green"
+  label = "Green"
+  next = "lp_ok"
+  [[node.answer]]
+  value = "blue"
+  label = "Blue"
+  next = "lp_act"
+  severity = "moderate"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "lp_act"
+  severity = "serious"
+
+[[node]]
+id = "lp_act"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+text = "Fixture action two"
+cite = [{ source = "fixture-src", locator = "Section 6" }]
+next = "lp_recheck"
+bucket = "assess"
+
+[[node]]
+id = "lp_recheck"
+kind = "question"
+level = "lay"
+review = "unreviewed"
+text = "Fixture recheck: is fact D true now"
+asks = "fx.d"
+recheck = true
+max_visits = 3
+after_max = "lp_evac"
+cite = [{ source = "fixture-src", locator = "Section 7" }]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "lp_ok"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "lp_act"
+  severity = "moderate"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "lp_act"
+  severity = "moderate"
+
+[[node]]
+id = "lp_ok"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+text = "Fixture outcome: loop resolved"
+cite = [{ source = "fixture-src", locator = "Section 8" }]
+evacuate = "self"
+
+[[node]]
+id = "lp_evac"
+kind = "outcome"
+level = "trained"
+review = "unreviewed"
+text = "Fixture outcome: loop did not resolve"
+cite = [{ source = "fixture-src", locator = "Section 9" }]
+evacuate = "now"

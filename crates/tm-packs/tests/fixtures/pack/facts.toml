@@ -1,0 +1,27 @@
+# Fixture facts. Neutral, non-medical; used only by tests.
+[[fact]]
+key = "fx.a"
+kind = "bool"
+text = "Fixture fact A"
+
+[[fact]]
+key = "fx.b"
+kind = "bool"
+text = "Fixture fact B"
+
+[[fact]]
+key = "fx.color"
+kind = "enum"
+text = "Fixture colour"
+values = ["red", "green", "blue"]
+
+[[fact]]
+key = "fx.d"
+kind = "bool"
+text = "Fixture fact D"
+
+[[fact]]
+key = "fx.rate"
+kind = "number"
+text = "Fixture rate"
+unit = "per_min"

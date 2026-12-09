@@ -1,0 +1,14 @@
+# Fixture sources. Neutral, non-medical; used only by tests.
+[[source]]
+id = "fixture-src"
+title = "Fixture Source Manual"
+publisher = "Fixture Publisher"
+edition = "2026-01-01"
+url = "https://example.invalid/fixture"
+distribution = "Test fixture only"
+use = "ingest"
+
+[[source]]
+id = "fixture-ref"
+title = "Fixture Reference (cite only)"
+use = "cite_only"
