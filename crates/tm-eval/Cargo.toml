@@ -22,6 +22,8 @@ serde = { workspace = true }
 thiserror = { workspace = true }
 toml = "0.8"
 regex = "1"
+# The forbidden-advice matcher is shared with the model-output guard.
+tm-guard = { path = "../tm-guard", features = ["load"] }
 tm-engine = { workspace = true, optional = true }
 # Eval only: builds packs from source and loads unsigned compiled packs. Never ships.
 tm-packs = { path = "../tm-packs", optional = true, default-features = false, features = ["source", "dev-unsigned"] }

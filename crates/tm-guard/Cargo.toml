@@ -1,0 +1,38 @@
+[package]
+name = "tm-guard"
+version = "0.1.0"
+description = "Deterministic output checker for model explanations (MedGemma, Sonnet): no I/O, no clock, no randomness"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+# `Forbidden::load(path)`: read a rule file from disk. For tm-eval's CLI only; the guard
+# compiles `eval/forbidden.toml` in and never touches the filesystem.
+load = []
+# `UreqTransport`: a blocking HTTP client for a llama.cpp server on the field device
+# (see README "MedGemma on a Raspberry Pi 5"). Off by default so the default build stays
+# pure and builds for wasm32.
+http = ["dep:ureq"]
+
+[dependencies]
+tm-engine = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = "0.8"
+regex = "1"
+# Plain HTTP to a server on the local network; no TLS stack, no proxy.
+ureq = { version = "3", default-features = false, optional = true }
+
+[build-dependencies]
+serde = { workspace = true }
+toml = "0.8"
+regex = "1"
+
+[dev-dependencies]
+tm-packs = { path = "../tm-packs", default-features = false, features = ["source", "dev-unsigned"] }
+# Turns on `http` for this crate's own tests, so `cargo test --workspace` exercises the
+# llama.cpp transport against a mock server. Has no effect on normal builds.
+tm-guard = { path = ".", features = ["http"] }

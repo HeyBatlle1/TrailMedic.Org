@@ -83,6 +83,7 @@ pub fn lenient_http() -> HttpConfig {
     let mut h = HttpConfig::new(vec![ORIGIN.to_string()], 0);
     h.general.burst = 10_000;
     h.auth.burst = 10_000;
+    h.explain.burst = 10_000;
     h
 }
 
@@ -126,6 +127,15 @@ impl TestApp {
 
     /// Fresh database, migrated. `None` when TM_TEST_DATABASE_URL is unset.
     pub async fn with_db(replayer: Arc<dyn Replayer>, http: HttpConfig) -> Option<TestApp> {
+        Self::with_db_and_explainer(replayer, http, None).await
+    }
+
+    /// As `with_db`, with a model client for `POST /v1/explain`.
+    pub async fn with_db_and_explainer(
+        replayer: Arc<dyn Replayer>,
+        http: HttpConfig,
+        explainer: Option<Arc<dyn tm_server::explain::ModelClient>>,
+    ) -> Option<TestApp> {
         let admin_url = test_db_url()?;
         let db_name = format!("tm_t_{}", Uuid::new_v4().simple());
         let mut admin = PgConnection::connect(&admin_url)
@@ -153,7 +163,9 @@ impl TestApp {
             true,
         );
         let cfg = config(url.as_str(), packs_dir.path());
-        let state = AppState::new(&cfg, pool.clone(), replayer).unwrap();
+        let state = AppState::new(&cfg, pool.clone(), replayer)
+            .unwrap()
+            .with_explainer(explainer);
         let router = tm_server::router(state.clone(), &http);
         Some(TestApp {
             router,

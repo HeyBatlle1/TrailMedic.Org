@@ -55,7 +55,11 @@ async fn run() -> Result<(), String> {
             Arc::new(StubReplayer)
         }
     };
-    let state = AppState::new(&cfg, pool, replayer)?;
+    let explainer = tm_server::explain::from_key(cfg.anthropic_api_key.as_ref())?;
+    if explainer.is_none() {
+        tracing::warn!("ANTHROPIC_API_KEY not set: POST /v1/explain answers 503");
+    }
+    let state = AppState::new(&cfg, pool, replayer)?.with_explainer(explainer);
     let app = router(
         state,
         &HttpConfig::new(cfg.cors_origins.clone(), cfg.trusted_proxy_hops),
