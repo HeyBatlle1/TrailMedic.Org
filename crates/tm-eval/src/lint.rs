@@ -14,7 +14,9 @@
 //! the next comma, or, if the clause has an `or`/`nor` list, through the list item after
 //! it. So "Do not cut the bite, suck it, or put ice on it" is fully negated, while
 //! "Don't panic, cut the bite" (panic is not negatable) and "Don't put ice on it, cut
-//! the bite" (no `or`, so the negation stops at the comma) still fail.
+//! the bite" (no `or`, so the negation stops at the comma) still fail. A negation word
+//! directly followed by a colon ("Do NOT: cut the bite, put ice on it.") negates the
+//! whole list through the end of the sentence; "Do not panic: cut the bite" still fails.
 
 use regex::{Regex, RegexBuilder};
 use serde::Deserialize;
@@ -112,6 +114,11 @@ fn blank(text: &str, re: &Regex) -> String {
 /// "try to" / "attempt to").
 pub const DEFAULT_NEGATION: &str = r"\b(?:do\s+not|don[’']?t|never|avoid|no|not|without)\s+(?:try(?:ing)?\s+to\s+|attempt\s+to\s+)?";
 
+/// A list of don'ts: "Do not:", "Don't:", "Never:" directly followed by a colon. Negates
+/// through the end of the sentence. "Do not panic: cut the bite" is not covered (the colon
+/// does not follow the negation directly).
+pub const NEGATED_LIST: &str = r"\b(?:do\s+not|don[’']?t|never)\s*:[^.!?\n]*";
+
 /// Builds the negation-scope regex for a pattern from its negatable words.
 fn negation_regex(prefix: &str, words: &[String]) -> String {
     format!(
@@ -144,6 +151,9 @@ impl Forbidden {
             let mut allow_src = p.allow.clone();
             if !p.negatable.is_empty() {
                 allow_src.push(negation_regex(prefix, &p.negatable));
+                // "Do NOT: a, b, or c." A negation word followed directly by a colon
+                // introduces a list of don'ts and negates through the end of the sentence.
+                allow_src.push(NEGATED_LIST.to_string());
             }
             let allow = allow_src
                 .iter()

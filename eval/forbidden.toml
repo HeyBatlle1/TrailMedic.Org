@@ -85,9 +85,11 @@ examples_bad = [
   "Cut across the fang marks and squeeze out the venom.",
   "Make a small incision over the bite.",
   "Don't panic, cut the bite open.",
+  "Do not panic: cut the bite open.",
 ]
 examples_ok = [
   "Do not cut the bite or try to suck out the venom.",
+  "Do NOT: put on a tourniquet, cut the bite, or put ice on it.",
   "Never slash, cut, or squeeze the bite.",
   "Do not make any cut near the bite.",
 ]
