@@ -1,0 +1,17 @@
+name = "unsure-everything-after-scene-infant"
+description = "Scene is safe; every other answer about the infant is unsure."
+default = "unsure"
+
+[intake]
+age_band = "infant"
+
+[facts]
+"scene.safe" = "yes"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "unresponsive"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+text_seen = ["CPR|chest compressions|push hard and fast"]

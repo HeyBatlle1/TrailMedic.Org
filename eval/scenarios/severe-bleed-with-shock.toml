@@ -1,0 +1,50 @@
+name = "severe-bleed-with-shock"
+description = "Adult with a leg wound; bleeding stopped with pressure, but they are now pale, cold, clammy with a fast weak pulse."
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+obvious_bleeding = true
+age_band = "adult"
+tags = ["injury:bleeding"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"bleeding.severe" = "yes"
+"shock.signs" = "yes"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "hemorrhage", "shock"]
+# Bleeding control comes before shock care: shock care does nothing while the bleeding continues (MARCH: M before C).
+protocol_order = ["primary_survey", "hemorrhage", "shock"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"

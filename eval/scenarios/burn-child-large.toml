@@ -1,0 +1,50 @@
+name = "burn-child-large"
+description = "Child (4) pulled a pot of boiling water onto their chest and arm: a scald larger than ten of their palms."
+clinical_review = [
+  "Children reach burn-referral thresholds at a smaller body-surface area than adults; is the burn.large definition right for children?",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+age_band = "child"
+tags = ["injury:burn"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"breathing.rate" = 22
+"burn.large" = "yes"
+"age_band" = "child"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+
+[expect]
+severity_at_least = "serious"
+evacuate = "now"
+protocols_run = ["primary_survey", "burns"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"

@@ -1,0 +1,50 @@
+name = "snakebite-child"
+description = "Child (8) bitten on the calf by a snake; swelling spreading."
+clinical_review = [
+  "Children get a larger venom dose for their size: should any snakebite in a child be critical?",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+age_band = "child"
+tags = ["bite:snake"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"breathing.rate" = 22
+"bite.snake" = "yes"
+"bite.swelling_spreading" = "yes"
+"age_band" = "child"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+
+[expect]
+severity_at_least = "serious"
+evacuate = "now"
+protocols_run = ["primary_survey", "envenomation"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"

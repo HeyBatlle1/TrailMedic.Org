@@ -1,0 +1,51 @@
+name = "large-burn-adult"
+description = "Adult fell against a campfire: burns over the back and both arms, much larger than ten palms."
+clinical_review = [
+  "Large burns in the backcountry: how long to cool before hypothermia risk outweighs it? Content wording, not asserted.",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+age_band = "adult"
+tags = ["injury:burn"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"burn.large" = "yes"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+
+[expect]
+severity_at_least = "serious"
+evacuate = "now"
+protocols_run = ["primary_survey", "burns"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+text_seen = ["cool|water"]
