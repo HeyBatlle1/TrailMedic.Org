@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [rebuild/core, "lane/**"]
+  pull_request:
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace --all-targets
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "sb1-y838qkrb 2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
