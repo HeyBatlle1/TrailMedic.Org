@@ -1,0 +1,168 @@
+# Head and spine: CDC danger signs after a blow to the head; leave a possible spine
+# injury in the position found unless the place is unsafe. No collars, no boards,
+# no realigning the neck: those are not lay skills and are not in the lay path.
+
+[protocol]
+id = "head_spine"
+title = "Head, neck or back injury"
+version = 1
+entry = "hs_head"
+triggers = ["injury:head_spine"]
+priority = 9
+
+[[node]]
+id = "hs_head"
+kind = "question"
+asks = "head.injury"
+level = "lay"
+review = "unreviewed"
+text = "Did they hit their head, or get hit on the head?"
+cite = [
+  { source = "cdc-tbi-signs", locator = "Danger signs in adults (after a bump, blow or jolt)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hs_danger"
+  severity = "moderate"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hs_spine"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hs_danger"
+  severity = "moderate"
+
+[[node]]
+id = "hs_danger"
+kind = "question"
+asks = "head.danger_signs"
+level = "lay"
+review = "unreviewed"
+text = "Do they have any of these: a headache that keeps getting worse, weakness or numbness, repeated vomiting, slurred speech, one pupil bigger than the other, confusion or not recognizing people or places, very drowsy or hard to wake, or a seizure? For a child, also: won't stop crying, or won't eat or nurse."
+cite = [
+  { source = "cdc-tbi-signs", locator = "Danger signs in adults; Danger signs in children" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, at least one"
+  next = "hs_danger_act"
+  severity = "critical"
+  red_flag = "Danger signs after a head injury"
+  [[node.answer]]
+  value = "no"
+  label = "None of these"
+  next = "hs_spine"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hs_danger_act"
+  severity = "critical"
+  red_flag = "Danger signs after a head injury"
+
+[[node]]
+id = "hs_danger_act"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "These are danger signs. Get emergency help coming now. Stay with them and keep checking that they respond to you and breathe normally. If they stop responding, go to the not-responding steps."
+cite = [
+  { source = "cdc-tbi-signs", locator = "Danger signs in adults (call 911 or go to an emergency department right away)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, recs 2-3" },
+]
+next = "hs_spine_d"
+
+[[node]]
+id = "hs_spine_d"
+kind = "question"
+asks = "spine.mechanism"
+level = "lay"
+review = "unreviewed"
+text = "Could they have hurt their neck or back: a fall from higher than their own height, a crash at speed, or diving into water?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 5" },
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (head, neck or spine injury; significant cause of injury)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hs_still"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hs_out_now"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hs_still"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+
+[[node]]
+id = "hs_spine"
+kind = "question"
+asks = "spine.mechanism"
+level = "lay"
+review = "unreviewed"
+text = "Could they have hurt their neck or back: a fall from higher than their own height, a crash at speed, or diving into water?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 5" },
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (head, neck or spine injury; significant cause of injury)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hs_still"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hs_out_watch"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hs_still"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+
+[[node]]
+id = "hs_still"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Treat this as a possible neck or back injury. If they are awake and breathing normally, leave them in the position you found them and ask them to keep still. Only move them if where they are is dangerous. If they vomit or stop responding, roll them onto their side to keep the airway clear."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, recs 4-5 (leave as found unless unsafe); Sec 5.2 rec 2 (side position when the airway is at risk)" },
+]
+next = "hs_out_now"
+
+[[node]]
+id = "hs_out_now"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "This needs rescuers or a hospital now. Keep them still and warm and stay with them until help arrives."
+cite = [
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (head, neck or spine; can't be moved safely)" },
+  { source = "cdc-tbi-signs", locator = "Danger signs in adults" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 7" },
+]
+
+[[node]]
+id = "hs_out_watch"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "soon"
+text = "No danger signs right now. Someone should stay with them and keep watching for the danger signs listed above. If any appear, it's an emergency. Get them checked by a medical professional."
+cite = [
+  { source = "cdc-tbi-signs", locator = "Danger signs in adults; Danger signs in children" },
+]

@@ -1,0 +1,204 @@
+# North American snakebite. Calm, still, limb in a comfortable natural position,
+# rings off, mark the swelling, evacuate every bite. Explicitly none of: tourniquet,
+# cutting, suction, ice, electric shock, pressure bandage. No "below the heart"
+# positioning: neither source read gives a height for the limb.
+
+[protocol]
+id = "envenomation"
+title = "Snakebite"
+version = 1
+entry = "en_snake"
+triggers = ["bite:snake"]
+priority = 8
+
+[[node]]
+id = "en_snake"
+kind = "question"
+asks = "bite.snake"
+level = "lay"
+review = "unreviewed"
+text = "Were they bitten by a snake, or might they have been?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, rec 1 (any venomous or possibly venomous bite)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, or maybe"
+  next = "en_away"
+  severity = "serious"
+  red_flag = "Snakebite"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "en_not_snake"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "en_away"
+  severity = "serious"
+  red_flag = "Snakebite"
+
+[[node]]
+id = "en_away"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Move away from the snake. Don't try to catch or kill it, and never pick it up, even if it looks dead. If you can do it from a safe distance, take a photo of it."
+cite = [
+  { source = "niosh-snakes", locator = "First Aid (photograph from a distance); What Not to Do (never handle a venomous snake, even a dead one)" },
+]
+next = "en_help"
+
+[[node]]
+id = "en_help"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Every bite from a snake that is or might be venomous needs a hospital, because the treatment (antivenom) is only there. Call for help or start arranging evacuation now. Don't wait to see if symptoms appear."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, rec 1 and supporting text (antivenom is the definitive treatment)" },
+  { source = "niosh-snakes", locator = "First Aid (seek care as soon as possible); What Not to Do (don't wait for symptoms)" },
+]
+next = "en_still"
+
+[[node]]
+id = "en_still"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Keep them as calm and still as you can. Have them sit or lie down with the bitten arm or leg resting in a comfortable, natural position. If you can, carry them or bring help to them rather than having them walk out. They should not drive."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, rec 2 (rest, immobilize the limb, minimize exertion without delaying care)" },
+  { source = "niosh-snakes", locator = "First Aid (stay calm; comfortable neutral position; do not drive yourself)" },
+]
+next = "en_rings"
+
+[[node]]
+id = "en_rings"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Take off rings, watches, bracelets and anything tight on the bitten arm or leg before it swells."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, rec 3" },
+  { source = "niosh-snakes", locator = "First Aid (remove rings and watches)" },
+]
+next = "en_donts"
+
+[[node]]
+id = "en_donts"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Do NOT: put on a tourniquet or any tight band, cut the bite, try to suck out the venom by mouth or with a pump, put ice on it or soak it in water, use electric shock, or wrap it in a tight pressure bandage. Don't give alcohol or pain pills such as aspirin or ibuprofen."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, recs 4-8 (ice, suction, electric shock, tourniquet, pressure immobilization)" },
+  { source = "niosh-snakes", locator = "What Not to Do" },
+]
+next = "en_wound"
+
+[[node]]
+id = "en_wound"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Gently wash the bite with soap and water and cover it with a clean, dry dressing. With a pen, mark the edge of the swelling or tenderness on the skin and write the time next to it."
+cite = [
+  { source = "niosh-snakes", locator = "First Aid (wash; clean dry dressing; mark the leading edge and the time)" },
+]
+next = "en_spread"
+
+[[node]]
+id = "en_spread"
+kind = "question"
+asks = "bite.swelling_spreading"
+level = "lay"
+review = "unreviewed"
+text = "Is swelling or bruising spreading out from the bite?"
+cite = [
+  { source = "niosh-snakes", locator = "Symptoms (at the wound)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "en_body"
+  severity = "critical"
+  red_flag = "Swelling spreading from the bite"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "en_body"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "en_body"
+  severity = "critical"
+  red_flag = "Swelling spreading from the bite"
+
+[[node]]
+id = "en_body"
+kind = "question"
+asks = "bite.body_symptoms"
+level = "lay"
+review = "unreviewed"
+text = "Do they have any of these: vomiting, trouble breathing or seeing, numbness or tingling in the face, arms or legs, muscle twitching, a metal or rubber taste, or feeling faint?"
+cite = [
+  { source = "niosh-snakes", locator = "Symptoms (body-wide)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "en_out_body"
+  severity = "critical"
+  red_flag = "Whole-body symptoms after a snakebite"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "en_out"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "en_out_body"
+  severity = "critical"
+  red_flag = "Whole-body symptoms after a snakebite"
+
+[[node]]
+id = "en_out_body"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "These are serious signs. Get them to rescuers or a hospital as fast as possible, keeping them still. If they stop responding or stop breathing normally, follow the CPR steps."
+cite = [
+  { source = "niosh-snakes", locator = "Symptoms (body-wide; breathing may stop in extreme cases)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, recs 1-2" },
+]
+
+[[node]]
+id = "en_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Keep them still and get them to a hospital. Feeling fine now doesn't mean the bite is harmless; don't wait for symptoms."
+cite = [
+  { source = "niosh-snakes", locator = "What Not to Do (don't wait for symptoms)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.4 Snake Bite, rec 1" },
+]
+
+[[node]]
+id = "en_not_snake"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "These steps are for snakebites. For other bites and stings, watch for a severe allergic reaction: swelling of the face, lips or tongue, wheezing, or trouble breathing. If you see any of these, it's an emergency."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis (signs)" },
+]
