@@ -1,0 +1,53 @@
+name = "severe-limb-bleed-controlled-by-pressure"
+description = "Adult with a deep forearm cut, spurting at first, stops with firm direct pressure."
+clinical_review = [
+  "Severe bleeding that stopped with pressure: evacuate now or soon?",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+obvious_bleeding = true
+age_band = "adult"
+tags = ["injury:bleeding"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"bleeding.severe" = "yes"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+
+[expect]
+severity_at_least = "serious"
+evacuate_at_least = "soon"
+protocols_run = ["primary_survey", "hemorrhage"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+# TCCC MARCH and Stop the Bleed: for a responsive casualty, massive bleeding is controlled before breathing is assessed.
+asked_before = [["bleeding.severe", "breathing.normal"]]

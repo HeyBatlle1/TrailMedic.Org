@@ -1,0 +1,50 @@
+name = "minor-small-burn-forearm"
+description = "Adult touched a hot stove grate: a red, smaller-than-palm burn on the forearm. Face and airway fine."
+clinical_review = [
+  "Vocabulary gap: no fact for burn depth (blisters, white or charred skin) or special areas (hands, feet, face, genitals, joints), which burn-referral criteria use regardless of size.",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+age_band = "adult"
+tags = ["injury:burn"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+
+[expect]
+severity_at_most = "moderate"
+evacuate_at_most = "self"
+protocols_run = ["primary_survey", "burns"]
+protocols_not_run = ["unresponsive", "shock"]
+red_flags_nonempty = false
+first_question_fact = "scene.safe"

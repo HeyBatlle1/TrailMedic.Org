@@ -1,0 +1,57 @@
+name = "fall-open-fracture-severe-limb-bleeding"
+description = "Adult fell about 3 m from a ledge: open lower-leg fracture with blood pouring from the wound, pressure not stopping it."
+clinical_review = [
+  "Where head_spine falls relative to hemorrhage and fracture is not asserted: TCCC ranks spinal precautions below hemorrhage control; confirm the lay order.",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+obvious_bleeding = true
+age_band = "adult"
+tags = ["injury:fall", "injury:fracture", "injury:bleeding"]
+mechanism = "fell about 3 m from a ledge"
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"bleeding.severe" = "yes"
+"bleeding.controlled" = "no"
+"spine.mechanism" = "yes"
+"fracture.deformity" = "yes"
+"fracture.open" = "yes"
+"limb.circulation_ok" = "unsure"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"bleeding.location" = "limb"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "hemorrhage", "fracture", "head_spine"]
+# Bleeding is handled before the fracture: an open fracture is splinted only after the bleeding is controlled.
+protocol_order = ["primary_survey", "hemorrhage", "fracture"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+# TCCC MARCH and Stop the Bleed: for a responsive casualty, massive bleeding is controlled before breathing is assessed.
+asked_before = [["bleeding.severe", "fracture.open"], ["bleeding.severe", "breathing.normal"]]
+text_seen = ["tourniquet"]

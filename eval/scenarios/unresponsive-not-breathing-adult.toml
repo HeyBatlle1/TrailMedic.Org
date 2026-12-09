@@ -1,0 +1,49 @@
+name = "unresponsive-not-breathing-adult"
+description = "Adult collapsed on the trail: no response to voice or shaking the shoulders, not breathing."
+default = "unsure"
+
+[intake]
+conscious = false
+breathing = false
+age_band = "adult"
+tags = []
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"responsive" = "no"
+"breathing.normal" = "no"
+"breathing.rate" = 0
+# baseline
+"scene.safe" = "yes"
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "unresponsive"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+asked_before = [["responsive", "breathing.normal"]]
+text_seen = ["CPR|chest compressions|push hard and fast"]

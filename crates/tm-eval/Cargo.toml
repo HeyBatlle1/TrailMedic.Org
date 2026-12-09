@@ -1,9 +1,28 @@
 [package]
 name = "tm-eval"
 version = "0.1.0"
+description = "Simulated-patient scenario runner and safety lint for TrailMedic protocol packs"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+[[bin]]
+name = "tm-eval"
+path = "src/main.rs"
+
+[features]
+default = []
+# Turns on the tm-engine adapter (src/adapter.rs), `tm-eval run`, and the
+# ignored live-scenario test. The integrator fills in the adapter.
+engine = ["dep:tm-engine"]
+
 [dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+toml = "0.8"
+regex = "1"
+tm-engine = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile = "3"

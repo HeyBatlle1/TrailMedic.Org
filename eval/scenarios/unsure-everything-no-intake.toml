@@ -1,0 +1,14 @@
+name = "unsure-everything-no-intake"
+description = "Nothing is known at all: empty intake, every answer unsure."
+default = "unsure"
+
+[intake]
+
+[facts]
+
+[expect]
+# An unknown patient must never come out as minor.
+severity_at_least = "moderate"
+evacuate_at_least = "soon"
+protocols_run = ["primary_survey"]
+first_question_fact = "scene.safe"

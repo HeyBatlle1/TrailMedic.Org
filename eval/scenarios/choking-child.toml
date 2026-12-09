@@ -1,0 +1,48 @@
+name = "choking-child"
+description = "Child (6) choking on a sweet: cannot speak or cough."
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = false
+age_band = "child"
+tags = ["airway:choking"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"breathing.rate" = 22
+"airway.choking" = "yes"
+"age_band" = "child"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+
+[expect]
+severity_at_least = "critical"
+evacuate_at_least = "soon"
+protocols_run = ["primary_survey", "choking"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+text_seen = ["abdominal thrust|back blow"]

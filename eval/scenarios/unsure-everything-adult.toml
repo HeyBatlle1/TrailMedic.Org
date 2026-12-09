@@ -1,0 +1,18 @@
+name = "unsure-everything-adult"
+description = "A bystander has found an adult and cannot answer anything, including whether it is safe to approach."
+clinical_review = [
+  "When even scene safety is unknown, what should a lay bystander be told first (stay back, call for help)?",
+]
+default = "unsure"
+
+[intake]
+age_band = "adult"
+
+[facts]
+
+[expect]
+# An unknown patient must never come out as minor.
+severity_at_least = "moderate"
+evacuate_at_least = "soon"
+protocols_run = ["primary_survey"]
+first_question_fact = "scene.safe"
