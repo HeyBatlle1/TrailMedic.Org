@@ -61,8 +61,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Phone-sized smoke test in Chromium (one full scenario, then offline)
-        # Not yet run in CI: blocking once it has passed there.
-        continue-on-error: true
         run: |
           npx playwright install --with-deps chromium
           npm run test:e2e
