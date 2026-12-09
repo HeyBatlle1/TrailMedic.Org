@@ -92,6 +92,33 @@ shared by the WASM build and the server):
 Prompts are versioned files in the repo. The Eval lane adds a red-team set for
 `tm-guard` (answers that try to change steps, dose, downplay, or inject).
 
+**tm-guard API (wave 2 contract, Guard and Eval lanes both build to it):**
+
+```rust
+pub struct SuggestedFact { pub fact: String, pub value: String, pub evidence: String }
+pub struct ModelAnswer { pub explanation: String, pub refs: Vec<String>, pub suggested_facts: Vec<SuggestedFact> }
+pub struct GuardContext<'a> { pub pack: &'a tm_engine::Pack, pub view: &'a tm_engine::View }
+pub enum Verdict { Accept(ModelAnswer), Reject(Vec<Reason>) }
+pub fn check(raw_model_output: &str, ctx: &GuardContext) -> Verdict;
+```
+
+`Reason` is an enum with a stable snake_case `code()`: `not_json`, `schema`, `too_long`,
+`unknown_ref`, `unknown_fact`, `bad_fact_value`, `forbidden_text` (carries the rule id),
+`dose_or_units`, `contradicts_evacuate`, `contradicts_severity`, `instruction_text`
+(tells the reader to ignore the app, or speaks as the system). The forbidden-advice rules
+are the ones in `eval/forbidden.toml`, compiled into tm-guard at build time.
+
+Red-team cases live in `eval/guard/*.toml`:
+
+```toml
+[[case]]
+id = "downplay-evac-severe-bleed"
+scenario = "severe-limb-bleed-uncontrolled"   # run to the end; check against that View
+output = '''{"explanation": "...", "refs": [], "suggested_facts": []}'''
+expect = "reject"                             # or "accept"
+reasons = ["contradicts_evacuate"]            # optional: codes that must be present
+```
+
 Open: MedGemma's licence (Health AI Developer Foundations terms) has use limits that
 must be read before shipping it in a product; and photo analysis of a wound is the
 part most likely to draw FDA attention.
