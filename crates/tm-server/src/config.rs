@@ -36,6 +36,9 @@ pub struct Config {
     /// How many reverse proxies sit in front of the server and append to
     /// `X-Forwarded-For`. 0 = use the TCP peer address (default).
     pub trusted_proxy_hops: usize,
+    /// Hex Ed25519 public key of the pack signer (`TM_PACK_PUBKEY`). Optional: without
+    /// it the server still serves packs but cannot replay sessions.
+    pub pack_public_key: Option<tm_packs::VerifyingKey>,
 }
 
 impl fmt::Debug for Config {
@@ -126,6 +129,13 @@ impl Config {
             None => 0,
         };
 
+        let pack_public_key = match get("TM_PACK_PUBKEY").filter(|v| !v.trim().is_empty()) {
+            Some(hex) => Some(tm_packs::public_key_from_hex(hex.trim()).map_err(|_| {
+                ConfigError::Invalid("TM_PACK_PUBKEY", "expected a 64-hex Ed25519 public key")
+            })?),
+            None => None,
+        };
+
         Ok(Config {
             database_url,
             master_key,
@@ -135,6 +145,7 @@ impl Config {
             bind,
             cors_origins,
             trusted_proxy_hops,
+            pack_public_key,
         })
     }
 }

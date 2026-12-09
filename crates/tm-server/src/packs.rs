@@ -67,7 +67,11 @@ pub fn verify(expected_hash: &str, bytes: &[u8]) -> Result<(Value, Option<String
     if doc.get("sig").and_then(Value::as_str).is_none() {
         return Err(PackError::Invalid("missing `sig`"));
     }
-    let computed = hex::encode(crate::crypto::sha256(&crate::canonical::to_vec(pack)));
+    // The engine's own canonicalizer, so the server can never disagree with the
+    // pack build or the phone about what a pack hashes to.
+    let canon = tm_engine::canonical::value_to_canonical_bytes(pack)
+        .map_err(|_| PackError::Invalid("not canonical"))?;
+    let computed = hex::encode(crate::crypto::sha256(&canon));
     if computed != expected_hash || embedded != expected_hash {
         return Err(PackError::Invalid("hash mismatch"));
     }

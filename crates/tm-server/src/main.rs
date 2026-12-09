@@ -7,7 +7,7 @@ use std::time::Duration;
 use sqlx::ConnectOptions;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use tm_server::config::Config;
-use tm_server::replay::StubReplayer;
+use tm_server::replay::{EngineReplayer, Replayer, StubReplayer};
 use tm_server::{AppState, HttpConfig, MIGRATOR, router};
 use tracing_subscriber::EnvFilter;
 
@@ -48,8 +48,14 @@ async fn run() -> Result<(), String> {
         .await
         .map_err(|e| format!("migration failed: {e}"))?;
 
-    // TODO(integrator): replace StubReplayer with the tm-engine adapter (see src/replay.rs).
-    let state = AppState::new(&cfg, pool, Arc::new(StubReplayer))?;
+    let replayer: Arc<dyn Replayer> = match cfg.pack_public_key {
+        Some(key) => Arc::new(EngineReplayer::new(key)),
+        None => {
+            tracing::warn!("TM_PACK_PUBKEY not set: sessions are stored but not replayed");
+            Arc::new(StubReplayer)
+        }
+    };
+    let state = AppState::new(&cfg, pool, replayer)?;
     let app = router(
         state,
         &HttpConfig::new(cfg.cors_origins.clone(), cfg.trusted_proxy_hops),

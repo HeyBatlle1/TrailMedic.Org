@@ -32,6 +32,10 @@ enum Cmd {
         /// Secret key file written by `tm-pack keygen`
         #[arg(long)]
         key: PathBuf,
+        /// Also write `<hash>.json` and `latest.json` into this directory, the layout
+        /// tm-server reads from TM_PACKS_DIR
+        #[arg(long)]
+        publish: Option<PathBuf>,
     },
     /// Check a compiled pack's hash, signature and content against a trusted public key.
     Verify {
@@ -67,6 +71,7 @@ fn run(cmd: Cmd) -> Result<(), String> {
             packs_dir,
             out,
             key,
+            publish,
         } => {
             let secret = fs::read_to_string(&key).map_err(|e| format!("{}: {e}", key.display()))?;
             let key = signing_key_from_hex(&secret).map_err(|e| e.to_string())?;
@@ -74,6 +79,18 @@ fn run(cmd: Cmd) -> Result<(), String> {
             let bytes = sign(&pack, &key).map_err(|e| e.to_string())?;
             fs::write(&out, &bytes).map_err(|e| format!("{}: {e}", out.display()))?;
             println!("built {}", out.display());
+            if let Some(dir) = &publish {
+                fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+                let file = dir.join(format!("{}.json", pack.hash()));
+                fs::write(&file, &bytes).map_err(|e| format!("{}: {e}", file.display()))?;
+                // Written last, so a server never points at a pack file that is not there yet.
+                let latest = dir.join("latest.json");
+                let tmp = dir.join("latest.json.tmp");
+                let body = format!("{{\"hash\":\"{}\"}}\n", pack.hash());
+                fs::write(&tmp, body).map_err(|e| format!("{}: {e}", tmp.display()))?;
+                fs::rename(&tmp, &latest).map_err(|e| format!("{}: {e}", latest.display()))?;
+                println!("published {} and {}", file.display(), latest.display());
+            }
             println!("  hash     {}", pack.hash());
             println!("  key_id   {}", key_id(&key.verifying_key()));
             println!(

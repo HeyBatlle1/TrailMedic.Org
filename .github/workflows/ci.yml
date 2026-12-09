@@ -6,10 +6,28 @@ on:
 jobs:
   rust:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tmtest
+          POSTGRES_PASSWORD: tmtest
+          POSTGRES_DB: tmtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tmtest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway CI database only; it exists for the length of the job.
+      TM_TEST_DATABASE_URL: postgres://tmtest:tmtest@127.0.0.1:5432/tmtest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - run: cargo fmt --all -- --check
       - run: cargo test --workspace --all-targets
+      - run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Lint the protocol packs
         run: cargo run -q -p tm-packs --bin tm-pack -- lint packs
       - name: Safety lint the pack text

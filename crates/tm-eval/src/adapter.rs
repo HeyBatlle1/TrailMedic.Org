@@ -24,7 +24,10 @@ impl TmEngineAdapter {
             let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
             tm_packs::load_unsigned(&bytes).map_err(|e| format!("{}: {e}", path.display()))?
         };
-        Ok(Self { pack, session: None })
+        Ok(Self {
+            pack,
+            session: None,
+        })
     }
 
     fn apply(&mut self, ev: tm_engine::Event) -> Result<View, EngineFailure> {
@@ -50,9 +53,8 @@ impl TmEngineAdapter {
             red_flags: v.red_flags,
             current: v.current.map(|c| {
                 let asks = self.pack.node(&c.node).and_then(|n| match &n.body {
-                    tm_engine::Body::Question { asks, .. } | tm_engine::Body::Measure { asks, .. } => {
-                        Some(asks.clone())
-                    }
+                    tm_engine::Body::Question { asks, .. }
+                    | tm_engine::Body::Measure { asks, .. } => Some(asks.clone()),
                     _ => None,
                 });
                 Step {

@@ -20,6 +20,11 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 
+# Engine, for server-side replay. tm-packs without the CLI or source reader: the
+# server only verifies compiled packs.
+tm-engine = { workspace = true }
+tm-packs = { path = "../tm-packs", default-features = false }
+
 # HTTP
 axum = { version = "0.8", features = ["macros"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "sync", "time"] }
@@ -55,6 +60,7 @@ log = "0.4"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 [dev-dependencies]
+tm-packs = { path = "../tm-packs" }
 http-body-util = "0.1"
 tempfile = "3"
 webauthn-authenticator-rs = { version = "0.6", default-features = false, features = ["softpasskey"] }
