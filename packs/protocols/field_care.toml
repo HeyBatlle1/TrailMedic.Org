@@ -1,0 +1,380 @@
+# Prolonged care: help is hours or days away, or may not come (no signal, storm, night,
+# a long carry, nobody knows where you are). This runs after every injury protocol: it
+# does not treat the injury, it keeps the person alive and comfortable while you wait.
+#
+# Order: stay put unless staying is dangerous; keep trying to get help and be seen;
+# warm, dry and off the ground; tourniquet checks; a written log; food and drink only
+# if fully alert; wound care and infection signs; pressure sores; toileting; then a
+# recheck loop that ends in "evacuate now" if they get worse.
+#
+# Reached by the intake tag env:no_evac, or by the primary-survey question that asks
+# whether help is more than about an hour away (fact help.delayed).
+#
+# Not here, on purpose: medicines and doses; when to try carrying someone out (no
+# source read gives a lay rule; see docs/CLINICAL-REVIEW.md section F); converting or
+# removing a tourniquet (medic-level node only, kept as a statement of who decides).
+
+[protocol]
+id = "field_care"
+title = "Help is hours or days away"
+version = 1
+entry = "fc_plan"
+triggers = ["env:no_evac"]
+priority = 20
+
+[[node]]
+id = "fc_plan"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Help may take hours or days, so plan to look after them where you are. Stay put and keep their movement to a minimum. Move them only if staying is a real danger to life, like rockfall, rising water or fire."
+cite = [
+  { source = "nps-emergency-plan", locator = "What to Do If You Get Injured, Major Injuries (stay put and minimize movement; move only if there is an imminent threat to life)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 4 (move only if the location is unsafe)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 4, p. 61 (if help has not arrived or will not come soon: find water, shelter and a safe place); Ch. 1, p. 8 (be ready to move if the situation changes)" },
+]
+next = "fc_signal"
+
+[[node]]
+id = "fc_signal"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Keep trying to get help. If you have a personal locator beacon (PLB), set it off; it keeps sending for at least a day. If there are enough of you, send two or more people for help and keep the rest with the injured person. Whoever goes must be able to tell rescuers where you are (GPS coordinates if a phone shows them, trail name, landmarks), what happened, the injuries and what you have done. If you are alone with them, make them as safe and warm as you can before you go for help."
+cite = [
+  { source = "nps-emergency-plan", locator = "What to Do If You Get Injured, Someone in Your Group Is Injured (send two or more people; if only you, stabilize then go for help); Major Injuries, Call 911 (what to tell)" },
+  { source = "usfs-backcountry", locator = "Winter Safety, Lost or Injured (send at least two people for help); General Safety Tips, travel with a companion" },
+  { source = "noaa-sarsat-406", locator = "Personal Locator Beacons (PLBs) (manual activation; battery life once activated is 24 hours minimum)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 3, pp. 40 and 44-45 (record what you find; prepare the facts before talking to medical help)" },
+]
+next = "fc_visible"
+
+[[node]]
+id = "fc_visible"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Make yourselves easy to find. Three of anything means help: three whistle blasts, pause, then repeat; three flashes of light; three shouts. Flash a mirror at planes and helicopters. Lay out a tent, tarp or bright clothing in the most open spot nearby, or stamp SOS in snow. A signal fire only if fire danger is low."
+cite = [
+  { source = "usfs-backcountry", locator = "Winter Safety, Lost or Injured (three smokes, three whistle blasts, three shouts, three flashes; SOS stamped in snow; mark camp so it is visible from the air)" },
+  { source = "nps-emergency-plan", locator = "What to Do If You Get Lost, Wait for Help, Signal for help (whistle three times and repeat; mirror; lay out shelter; no fire in high fire danger); Trip Planning (bright clothing)" },
+]
+next = "fc_shelter"
+
+[[node]]
+id = "fc_shelter"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Keep them warm and dry, even if the weather feels mild. Put a pad, pack, branches or spare clothes under them: the ground pulls heat out fast. Swap wet clothes for dry ones. Cover them, head included, and wrap a tarp, plastic sheet or foil blanket around the outside to keep out wind and rain. In sun, give them shade."
+cite = [
+  { source = "usu-pcc-lay-2025", locator = "Ch. 1, p. 9 (insulate casualties from the ground); Ch. 5, p. 73 (covered, warm and dry; insulation barrier)" },
+  { source = "jts-pcc-2021", locator = "Hypothermia, p. 22 (prevention is easier than treatment; insulate from the ground; replace wet clothing; impermeable outer layer)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, recs 1, 2 and 6; Sec 5.1 Positioning, rec 7" },
+]
+next = "fc_tq"
+
+# --- Tourniquet ------------------------------------------------------------
+
+[[node]]
+id = "fc_tq"
+kind = "question"
+asks = "tourniquet.on"
+level = "lay"
+review = "unreviewed"
+text = "Is there a tourniquet on them?"
+cite = [
+  { source = "jts-pcc-2021", locator = "Massive Hemorrhage, p. 11 (reassess tourniquets)" },
+  { source = "usu-pcc-lay-2025", locator = "Foreword, p. ii (limbs lost to tourniquets that were never reassessed)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fc_tq_check"
+  worst = true
+  red_flag = "Tourniquet in place: rescuers need the time it went on"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fc_log"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fc_tq_check"
+  red_flag = "Tourniquet in place: rescuers need the time it went on"
+
+[[node]]
+id = "fc_tq_check"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Check the tourniquet at every check and every time they are moved. It should still be tight, and the wound below it should not be bleeding. If it bleeds, tighten it more. Keep the time it went on written where rescuers will see it. Never loosen it or take it off yourself, however long it has been on."
+cite = [
+  { source = "jts-pcc-2021", locator = "Massive Hemorrhage, p. 11 (check tourniquets have not shifted or loosened)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 1, p. 8 (watch for loose tourniquets); Ch. 4, p. 57 (re-examine for major bleeding, especially after moving a casualty); Addendum A3, p. 47 (record where and when tourniquets were applied)" },
+  { source = "usuhs-stb", locator = "Serious bleeding on an arm or leg, steps 6-7 (tighten or add a second; leave in place)" },
+  { source = "usuhs-stb-jit", locator = "APPLY PRESSURE, step 6 (do not loosen or remove)" },
+]
+next = "fc_tq_medic"
+
+[[node]]
+id = "fc_tq_medic"
+kind = "action"
+level = "medic"
+review = "unreviewed"
+bucket = "assess"
+text = "For trained medics only; if that is not you, do nothing more to the tourniquet. In prolonged care, conversion to another method of bleeding control is considered only when that method can control the bleeding: within 2 hours under TCCC, and between 2 and 6 hours in prolonged care. A tourniquet that has been on longer than 6 hours stays on until the casualty reaches surgical care."
+cite = [
+  { source = "jts-pcc-2021", locator = "Massive Hemorrhage, p. 12 (consider conversion after 2 hours and before 6 hours); Circulation and Resuscitation, p. 18 (convert in under 2 hours if bleeding can be controlled by other means; do not remove a tourniquet in place more than 6 hours); Pain Management, p. 33 (not removed for pain)" },
+]
+next = "fc_log"
+
+# --- Monitoring ------------------------------------------------------------
+
+[[node]]
+id = "fc_log"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "assess"
+text = "Start a written log. While they are badly hurt, check them every 15 to 30 minutes; once they have been steady for several hours, you can check less often. Each time, write the time and: breaths in 30 seconds, doubled; pulse at the wrist or neck for 30 seconds, doubled; how awake they are (alert and making sense, confused, wakes only to your voice, only to pain, or not at all); skin color and warmth; what they drank and ate; when they peed. Write what you did and when, and hand the log to rescuers. In an adult, fewer than 10 or more than 24 breaths a minute is a danger sign."
+cite = [
+  { source = "jts-nursing-pcc-2025", locator = "Vital Signs, p. 8 (critical: every 15-30 minutes until stable; serious: every 4 hours; minimum set pulse, respiratory rate, pain, skin color and temperature); Intake and Output, p. 8; Appendix D (AVPU)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 1, pp. 7-8 (record vital signs, what goes in and comes out; check again and again: same, better or worse); Ch. 5, p. 72 (count breathing rate)" },
+  { source = "jts-pcc-2021", locator = "PCC Principles, p. 7 (record and trend vital signs); Communication and Documentation, pp. 20-21" },
+  { source = "wms-spine-2013", locator = "Discussion, field algorithm (respiratory rate outside 10-24 per minute treated as severe injury)" },
+]
+next = "fc_alert"
+
+# --- Food and drink --------------------------------------------------------
+
+[[node]]
+id = "fc_alert"
+kind = "question"
+asks = "mental.altered"
+level = "lay"
+review = "unreviewed"
+text = "Are they confused, drowsy, hard to wake, or not acting like themselves?"
+cite = [
+  { source = "jts-nursing-pcc-2025", locator = "Assessment, p. 8 (non-medical responders record alert or not alert)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 5, p. 74 (declining mental status can signal shock)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fc_nil_mouth"
+  severity = "serious"
+  red_flag = "Not fully alert"
+  [[node.answer]]
+  value = "no"
+  label = "No, fully alert"
+  next = "fc_drink"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fc_nil_mouth"
+  severity = "serious"
+  red_flag = "Not fully alert"
+
+[[node]]
+id = "fc_drink"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "If they are fully awake, can swallow, and are not throwing up, give small sips often, and food when they can eat. Over many hours, an electrolyte drink or rehydration salts mixed as the packet says is better than plain water alone. If they say they are thirsty, they need more. If they start throwing up, stop and try again later."
+cite = [
+  { source = "jts-nursing-pcc-2025", locator = "Hydration and Nutrition, pp. 9-10 (oral hydration for any casualty who can tolerate it; thirst means likely dehydrated; oral rehydration solution; food when alert)" },
+  { source = "jts-pcc-2021", locator = "Circulation and Resuscitation, p. 18 (avoid free water alone: risk of low sodium); Hyperthermia, pp. 24-25 (liquids if conscious and not vomiting; eat when possible)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, rec 5 (food or drink only when alert and able to swallow)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 2, p. 24 (casualties need calories and protein to heal); Ch. 5, pp. 67-68 (electrolyte drinks)" },
+]
+next = "fc_wounds"
+
+[[node]]
+id = "fc_nil_mouth"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Give nothing to eat or drink while they are confused or drowsy; they could choke. If they might throw up, keep them on their side. If they become fully awake again, they can start taking small sips."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, rec 5 (only when alert and able to swallow); Sec 5.2 Shock, rec 2 (side position when the airway is at risk)" },
+  { source = "cdc-hypothermia", locator = "What to Do, step 4 (no drinks for an unconscious person)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 4, pp. 58-59 (Recovery Position keeps the airway open)" },
+]
+next = "fc_wounds"
+
+# --- Wounds ----------------------------------------------------------------
+
+[[node]]
+id = "fc_wounds"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Look after any wounds about once a day, or sooner if a dressing is soaked, dirty or smells. Wash your hands first and wear gloves if you have them. Wash small wounds with soap and clean drinking water. Rinse bigger wounds by squirting plenty of clean drinking water into them. Cover with a clean dressing, firm but not so tight that the hand or foot beyond it turns cold, pale or numb. Leave packing and any dressing that stopped a bad bleed in place for rescuers."
+cite = [
+  { source = "jts-nursing-pcc-2025", locator = "Wound Care, pp. 16-17 (all wounds dirty; wash smaller wounds with soap and potable water, irrigate larger wounds; inspect at least every 24 hours; do not wrap so tight that blood flow is restricted)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 5, pp. 68-69 (hand hygiene; gloves)" },
+  { source = "redcross-bleeding", locator = "Direct pressure, steps 5-6 (keep the dressing in place; check circulation beyond the bandage)" },
+]
+next = "fc_infect"
+
+[[node]]
+id = "fc_infect"
+kind = "question"
+asks = "wound.infection_signs"
+level = "lay"
+review = "unreviewed"
+text = "Look at each wound when you change the dressing. Is the skin around it changing color or getting redder, is pus or cloudy fluid coming out, is the pain getting worse, does it smell bad, or do they have a fever?"
+cite = [
+  { source = "jts-nursing-pcc-2025", locator = "Wound Care, pp. 16-17 (check for change in color, drainage, pain or odor)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 5, p. 74 (fever is above 38 C / 100.4 F; look for signs of infection)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fc_infect_act"
+  severity = "serious"
+  red_flag = "Signs of wound infection"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fc_skin"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fc_infect_act"
+  severity = "serious"
+  red_flag = "Signs of wound infection"
+
+[[node]]
+id = "fc_infect_act"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "These are signs of infection. An infected wound can spread through the body and become life-threatening, and it needs a medical professional, so getting them out is now more urgent. Tell anyone you can reach. Keep cleaning the wound and putting on a clean dressing at least once a day."
+cite = [
+  { source = "jts-pcc-2021", locator = "Circulation and Resuscitation, p. 17 (wound care to prevent infection and sepsis)" },
+  { source = "jts-nursing-pcc-2025", locator = "Wound Care, pp. 16-17 (change dressings at least every 24 hours)" },
+  { source = "usu-pcc-lay-2025", locator = "Foreword, p. ii (wounds became infected when care was delayed)" },
+]
+next = "fc_skin"
+
+# --- Skin, position, toileting ---------------------------------------------
+
+[[node]]
+id = "fc_skin"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "If they can't move themselves, prevent pressure sores. Help them change position at least every two hours, and every hour if they are lying on hard ground. Pad under bony spots: back of the head, elbows, tailbone and heels. At each change, look at those spots; skin that stays red when you press it needs the weight kept off it. Keep their skin clean and dry, especially in folds and the groin. If a neck or back injury is possible, shift them only with helpers keeping the head, neck and body in line."
+cite = [
+  { source = "jts-nursing-pcc-2025", locator = "Reposition and Check Padding, pp. 10-11 (at least every 2 hours, every hour on a hard surface; pad bony prominences; back of head, elbows, heels, sacrum; non-blanching redness; spinal precautions during turns); Skin Care, pp. 12-13" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 5, pp. 69-70 (best bedding for those in bed longest; padding over bony areas on a ground mat)" },
+]
+next = "fc_toilet"
+
+[[node]]
+id = "fc_toilet"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "They will need to pee and poop. If they can't get up, use a bottle, bag or other container while they lie or sit, then clean and dry their skin. Write down each time they pee and roughly how much. Peeing much less than before can mean they need more to drink or are getting worse. Bury poop in a hole about 6 to 8 inches (15 to 20 cm) deep, at least 200 meters from water."
+cite = [
+  { source = "jts-nursing-pcc-2025", locator = "Intake and Output, p. 8 (any container, such as an empty water bottle); Hydration and Nutrition, p. 10 (hydration judged by urine output); Skin Care, p. 12 (check for incontinence)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 1, p. 7 (record what comes out); Ch. 2, p. 26 (collect urine separately; cathole 15-20 cm deep, at least 200 m from water)" },
+]
+next = "fc_worse"
+
+# --- Recheck loop ----------------------------------------------------------
+
+[[node]]
+id = "fc_worse"
+kind = "question"
+asks = "condition.worsening"
+level = "lay"
+review = "unreviewed"
+recheck = true
+max_visits = 4
+after_max = "fc_out_hold"
+text = "Check them again now, and keep checking every 15 to 30 minutes while they are badly hurt. Compared with your last check, are they getting worse: breathing faster, slower or harder, pulse faster, more confused or harder to wake, skin paler, colder or clammier, bleeding again, or more pain?"
+cite = [
+  { source = "usu-pcc-lay-2025", locator = "Ch. 1, p. 8 (check again and again: same, better or worse)" },
+  { source = "jts-pcc-2021", locator = "PCC Principles, p. 7 (mini-rounds: stable, improving or worsening)" },
+  { source = "jts-nursing-pcc-2025", locator = "Vital Signs, p. 8" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, getting worse"
+  next = "fc_worse_act"
+  severity = "critical"
+  red_flag = "Getting worse while waiting for help"
+  [[node.answer]]
+  value = "no"
+  label = "No, same or better"
+  next = "fc_keep"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fc_worse_act"
+  severity = "critical"
+  red_flag = "Getting worse while waiting for help"
+
+[[node]]
+id = "fc_keep"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "assess"
+text = "Keep going: warm and dry, the log, sips if they are fully alert, wound and skin care. Check them again in 15 to 30 minutes."
+cite = [
+  { source = "usu-pcc-lay-2025", locator = "Ch. 1, p. 8; Ch. 5, pp. 70-71 (assess fully at least once a day; document everything)" },
+  { source = "jts-nursing-pcc-2025", locator = "Vital Signs, p. 8" },
+]
+next = "fc_worse"
+
+[[node]]
+id = "fc_worse_act"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "They are getting worse. Try every way you have to get help again, and tell rescuers it is urgent. Then go back to the first check from the top: a new problem with breathing, bleeding or shock may have started."
+cite = [
+  { source = "jts-pcc-2021", locator = "PCC Principles, p. 7 (trend vital signs; worsening); Head Injury/TBI, pp. 27-29 (upgrade evacuation priority when a casualty deteriorates)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 4.2 General Approach" },
+]
+next = "fc_out_worse"
+
+[[node]]
+id = "fc_out_worse"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Getting worse while waiting is an emergency. Keep signalling, keep caring for them, and keep the log going for rescuers."
+cite = [
+  { source = "jts-pcc-2021", locator = "PCC Principles, p. 6 (the goal is to get out of prolonged care); Head Injury/TBI, pp. 27-29" },
+]
+
+[[node]]
+id = "fc_out_hold"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "soon"
+text = "Keep caring for them like this until help arrives or you can get them out safely. Keep the log and give it to rescuers. If they get worse at any point, it is an emergency: run the first check again from the top."
+cite = [
+  { source = "jts-pcc-2021", locator = "PCC Principles, pp. 6-7 (get out of prolonged care; prepare for evacuation early)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 4, p. 60 (ends when medical help or transport arrives); Ch. 3, p. 40 (record everything for medical professionals)" },
+]

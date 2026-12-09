@@ -15,7 +15,7 @@ language.
 |---|---|
 | `sources.toml` | Every document the steps cite: title, publisher, edition, link, the copyright or distribution statement seen on it, and whether its content may be paraphrased (`ingest`, US government public material) or only cited (`cite_only`, copyrighted). |
 | `facts.toml` | The things a question can ask about the patient, like `bleeding.severe` or `breathing.normal`. |
-| `protocols/<id>.toml` | One emergency per file: `primary_survey`, `hemorrhage`, `shock`, `choking`, `unresponsive`, `head_spine`, `fracture`, `burns`, `hypothermia`, `heat_illness`, `envenomation`, `anaphylaxis`. |
+| `protocols/<id>.toml` | One emergency per file: `primary_survey`, `hemorrhage`, `shock`, `choking`, `unresponsive`, `head_spine`, `fracture`, `burns`, `hypothermia`, `heat_illness`, `envenomation`, `anaphylaxis`, `field_care` (help is hours or days away). |
 
 ## How a protocol file reads
 
@@ -36,15 +36,16 @@ Then come the steps, each a `[[node]]`. There are four kinds:
 - **question**: asks one thing about the patient and branches on the answer.
 - **action**: tells the helper to do something, then moves on to one `next` step.
 - **measure**: asks for a number (like breaths per minute) and branches on ranges.
-  None of the current lay protocols use one.
+  None of the current lay protocols use one (a skipped measure takes the worst range,
+  which would put a false red flag on anyone who can't count breaths).
 - **outcome**: the end of the protocol. It says how urgently the person needs to get out
   (`evacuate = "now" | "soon" | "self" | "none"`).
 
 Every node also carries:
 
-- `level`: who the step is written for. Everything here is `"lay"` (an untrained
-  bystander). Steps that need training would be `"trained"` or `"medic"` and kept off the
-  lay path.
+- `level`: who the step is written for. Almost everything here is `"lay"` (an untrained
+  bystander). A step that needs training is `"trained"` or `"medic"`; it is tagged, not
+  hidden, and its text opens by saying who it is for (one so far: `fc_tq_medic`).
 - `review`: `"unreviewed"` until a clinician signs it.
 - `cite`: at least one source id from `sources.toml` plus a `locator` saying exactly where
   in that source (section, page, heading).
@@ -101,6 +102,7 @@ directly.
 | `injury:head_spine` | head_spine | 9 |
 | `injury:burn` | burns | 10 |
 | `injury:fracture` | fracture | 11 |
+| `env:no_evac` | field_care | 20 |
 
 ### Loops
 

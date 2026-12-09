@@ -29,7 +29,8 @@ pub use facts::{FactKind, Vocabulary};
 pub use runner::{RunReport, run_scenario};
 pub use scenario::{Intake, Scenario};
 
-/// Protocol ids fixed by the plan. Scenarios may only name these.
+/// Protocol ids fixed by the plan (plus `field_care`, added by the Field-care lane).
+/// Scenarios may only name these.
 pub const PROTOCOL_IDS: &[&str] = &[
     "primary_survey",
     "hemorrhage",
@@ -43,4 +44,5 @@ pub const PROTOCOL_IDS: &[&str] = &[
     "heat_illness",
     "envenomation",
     "anaphylaxis",
+    "field_care",
 ];

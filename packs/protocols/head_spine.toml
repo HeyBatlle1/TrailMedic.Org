@@ -89,7 +89,7 @@ cite = [
   [[node.answer]]
   value = "yes"
   label = "Yes"
-  next = "hs_still"
+  next = "hs_neuro_hi"
   severity = "serious"
   red_flag = "Possible spine injury"
   [[node.answer]]
@@ -99,7 +99,7 @@ cite = [
   [[node.answer]]
   value = "unsure"
   label = "Not sure"
-  next = "hs_still"
+  next = "hs_neuro_hi"
   severity = "serious"
   red_flag = "Possible spine injury"
 
@@ -117,9 +117,93 @@ cite = [
   [[node.answer]]
   value = "yes"
   label = "Yes"
-  next = "hs_still"
+  next = "hs_neuro_hi"
   severity = "serious"
   red_flag = "Possible spine injury"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hs_neuro_lo"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hs_neuro_hi"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+
+[[node]]
+id = "hs_neuro_hi"
+kind = "question"
+asks = "spine.neuro_signs"
+level = "lay"
+review = "unreviewed"
+text = "Since the injury, do they have numbness, tingling or weakness anywhere, or can't they move an arm or leg normally? Ask them to wiggle their fingers and toes and squeeze your hands."
+cite = [
+  { source = "wms-spine-2013", locator = "Discussion, field algorithm step 4 (any neurologic deficit: protect the spine); Immobilizing the Cervical Spine (NEXUS: focal neurologic deficit; Canadian C-spine rule: paresthesias)" },
+  { source = "wms-spine-summary-2024", locator = "Summary (goal-oriented spinal cord protection; NEXUS or Canadian C-spine rule to decide on motion restriction)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hs_cord"
+  severity = "critical"
+  red_flag = "Signs of a spinal cord injury"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hs_still"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hs_cord"
+  severity = "critical"
+  red_flag = "Signs of a spinal cord injury"
+
+[[node]]
+id = "hs_neuro_lo"
+kind = "question"
+asks = "spine.neuro_signs"
+level = "lay"
+review = "unreviewed"
+text = "Since the injury, do they have numbness, tingling or weakness anywhere, or can't they move an arm or leg normally? Ask them to wiggle their fingers and toes and squeeze your hands."
+cite = [
+  { source = "wms-spine-2013", locator = "Discussion, field algorithm step 4 (any neurologic deficit: protect the spine); Immobilizing the Cervical Spine (NEXUS: focal neurologic deficit; Canadian C-spine rule: paresthesias)" },
+  { source = "wms-spine-summary-2024", locator = "Summary (goal-oriented spinal cord protection; NEXUS or Canadian C-spine rule to decide on motion restriction)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hs_cord"
+  severity = "critical"
+  red_flag = "Signs of a spinal cord injury"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hs_neck_lo"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hs_cord"
+  severity = "critical"
+  red_flag = "Signs of a spinal cord injury"
+
+[[node]]
+id = "hs_neck_lo"
+kind = "question"
+asks = "spine.neck_pain"
+level = "lay"
+review = "unreviewed"
+text = "Do they have pain in the neck, or down the middle of the back, since the injury?"
+cite = [
+  { source = "wms-spine-2013", locator = "Discussion, field algorithm step 5 (significant spine pain or tenderness); Immobilizing the Cervical Spine (NEXUS: midline cervical tenderness)" },
+  { source = "wms-spine-summary-2024", locator = "Summary (encourage reducing neck movement, especially painful movement)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hs_still"
+  severity = "serious"
+  red_flag = "Neck or back pain after an injury"
   [[node.answer]]
   value = "no"
   label = "No"
@@ -129,7 +213,21 @@ cite = [
   label = "Not sure"
   next = "hs_still"
   severity = "serious"
-  red_flag = "Possible spine injury"
+  red_flag = "Neck or back pain after an injury"
+
+[[node]]
+id = "hs_cord"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Numbness, tingling or weakness after an injury can mean the spinal cord is hurt. Get emergency help coming now. Don't let them walk or sit up. Keep their head and neck still in the position you found them, or the one that hurts least: pack rolled clothing or a pad on both sides of the head. Don't use a stiff collar. If they vomit or stop responding, roll them onto their side, keeping the head, neck and body in line."
+cite = [
+  { source = "wms-spine-2013", locator = "Discussion, field algorithm step 4 (neurologic deficit: protect the spine)" },
+  { source = "wms-spine-summary-2024", locator = "Summary (no role for rigid collars; soft padding to reduce passive motion; neck supported in a position of comfort; lateral position for airway concerns)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, recs 4-5 (leave as found unless unsafe); Sec 5.2 rec 2 (side position when the airway is at risk)" },
+]
+next = "hs_out_now"
 
 [[node]]
 id = "hs_still"

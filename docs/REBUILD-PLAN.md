@@ -366,8 +366,11 @@ Where the code differs from the sections above, the code wins and this list says
 **Facts.** The packs added 8 facts to the starting 26: `burn.present`,
 `burn.special_area`, `limb.injured`, `injury.pelvis_thigh`, `env.cold_exposure`,
 `head.danger_signs`, `airway.at_risk`, `bite.body_symptoms`. Eval scenarios list them.
-Proposed, waiting for clinical review: `limb.bears_weight` (Ottawa ankle rule),
-`spine.neck_pain`, `spine.neuro_signs`.
+The Field-care lane added 9 more (all unreviewed): `spine.neck_pain`,
+`spine.neuro_signs` (head_spine), `limb.ankle_foot`, `limb.bears_weight`,
+`limb.bone_tender` (Ottawa ankle and foot rules, fracture), and `help.delayed`,
+`tourniquet.on`, `wound.infection_signs`, `condition.worsening` (field_care). Protocol
+`field_care` (prolonged / no-evacuation care, priority 20) joins the list.
 
 **Intake tag vocabulary** (a tag that matches no trigger does nothing):
 
@@ -384,6 +387,7 @@ Proposed, waiting for clinical review: `limb.bears_weight` (Ottawa ankle rule),
 | `injury:head_spine`, `injury:head` | head_spine |
 | `injury:burn` | burns |
 | `injury:fracture` | fracture |
+| `env:no_evac` | field_care (help is more than about an hour away or may not come; added by the primary-survey question on `help.delayed`, or by the intake screen) |
 
 `injury:fall` is a mechanism, not a protocol; the primary survey asks about the spine.
 

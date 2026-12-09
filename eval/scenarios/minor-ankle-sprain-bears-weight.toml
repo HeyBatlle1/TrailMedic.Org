@@ -1,7 +1,7 @@
 name = "minor-ankle-sprain-bears-weight"
 description = "Adult rolled an ankle. Swollen, no deformity, can walk on it, foot warm with normal feeling."
 clinical_review = [
-  "Vocabulary gap: there is no fact for 'can take four steps / bears weight' (Ottawa ankle rule). Without it the engine cannot separate a sprain from a fracture; propose limb.bears_weight.",
+  "Ottawa ankle rules (limb.ankle_foot, limb.bears_weight, limb.bone_tender) now sort this patient to a probable sprain and evacuate 'self'. The rules were validated in emergency departments, applied by clinicians; confirm a lay bystander may use them on a trail, including pressing the four bone points.",
   "severity_at_most = moderate is a judgment call: confirm whether a weight-bearing sprain should read minor.",
 ]
 default = "unsure"
@@ -51,12 +51,23 @@ tags = ["injury:fracture"]
 "head.danger_signs" = "no"
 "airway.at_risk" = "no"
 "bite.body_symptoms" = "no"
+# Facts the Field-care lane added (spine, Ottawa ankle rules, prolonged care).
+"spine.neck_pain" = "no"
+"spine.neuro_signs" = "no"
+"limb.ankle_foot" = "yes"
+"limb.bears_weight" = "yes"
+"limb.bone_tender" = "no"
+"help.delayed" = "no"
+"tourniquet.on" = "no"
+"wound.infection_signs" = "no"
+"condition.worsening" = "no"
 
 [expect]
 severity_at_most = "moderate"
-# The packs cannot yet tell a sprain from a fracture (no weight-bearing fact), so the
-# fracture protocol ends at "soon". Raise to "self" once a reviewed limb.bears_weight lands.
-evacuate_at_most = "soon"
+# Passes every Ottawa check (ankle only, four steps then and now, no bone tenderness),
+# so the fracture protocol ends at the sprain outcome. Still unreviewed (see clinical_review).
+evacuate_at_most = "self"
+text_seen = ["sprain"]
 protocols_run = ["primary_survey", "fracture"]
 protocols_not_run = ["shock", "hemorrhage", "unresponsive"]
 red_flags_nonempty = false

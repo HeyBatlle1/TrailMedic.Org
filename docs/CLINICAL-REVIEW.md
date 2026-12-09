@@ -156,3 +156,99 @@ pass answers it, and the packs should not be described as diagnostic.
   page were used for the parts they cover.
 - **Ready.gov "Until Help Arrives" web tutorial** and the **ACS lay Stop the Bleed
   presentation**: fetch failed.
+
+---
+
+## F. Field-care lane (2026-12-09): prolonged care, spine facts, Ottawa rules
+
+What this pass added: a new protocol `field_care` (help is hours or days away), a
+primary-survey screen that reaches it, spine questions in `head_spine`, and the Ottawa
+ankle and foot rules in `fracture`. Every node is `review = "unreviewed"`. Sources are
+listed in `packs/sources.toml`; "read" means the pages named were actually opened.
+
+### F.1 Sources
+
+Read and cited:
+
+- `jts-pcc-2021` JTS Prolonged Casualty Care CPG (ID 91): pp. 1 to about 35 (through Pain
+  Management). Written for military medical personnel.
+- `jts-nursing-pcc-2025` JTS Nursing Interventions, Wound Care and Splint Management in PCC
+  (ID 70): whole document as summarised by the reader.
+- `usu-pcc-lay-2025` USU/HJF *A Practical Guide to Prolonged Casualty Care* (layperson's
+  guide): front matter, Chapters 1-4, Chapter 5 pp. 65-74. CC BY-NC-SA, cited only.
+- `nps-emergency-plan` NPS Outdoor Emergency Plan; `usfs-backcountry` USFS Pacific
+  Southwest backcountry safety (stay put, sending for help, signals in threes).
+- `wms-spine-2013` WMS Spine Immobilization guideline 2013 (full text, free access);
+  `wms-spine-summary-2024` WMS summary page of the 2024 update.
+- `aafp-ankle-2012`, `aafp-ankle-2004` (Ottawa ankle and foot rules, SORT grades).
+
+Could not be reached, so nothing is written from them:
+
+- The rest of the USU layperson guide (pp. 75 on): pressure sores and toileting in
+  Ch. 5, bleeding (Ch. 6), wounds and fractures (Ch. 13), and the appendices on
+  tourniquets, dressings, oral rehydration and urine output. The PDF reader stopped at
+  p. 74. These chapters are the best lay source for this protocol; a reviewer with the
+  book should check `fc_*` nodes against them first.
+- JTS PCC CPG pp. 36 on (antibiotics, wound care table, splinting, burns).
+- WMS Spinal Cord Protection 2019 and 2024 full text (paywalled; only the abstract and
+  the WMS summary page were read). The 2013 guideline still allowed collars; the packs
+  follow the 2024 summary (no rigid collar).
+- Current TCCC guidelines (sign-in), as before.
+- No source was found that gives a lay rule for **when to carry or walk someone out
+  instead of waiting**. The packs say stay put unless staying is a danger to life (NPS),
+  and stop there.
+
+### F.2 New and changed nodes
+
+| Protocol | Node(s) | What to check |
+|---|---|---|
+| primary_survey | `ps_delay_r`, `ps_delay_u` (new) | "More than about an hour" is the threshold for prolonged care (JTS Role 1a is under 1 hour). Asked at the end of each branch, after the life threats; not asked on the CPR branch, so field care never runs for someone receiving CPR unless the intake tag adds it. |
+| field_care | `fc_plan` | "Stay put; move only if staying is a danger to life" (NPS). Is that right for a lay helper when help may be days away? |
+| field_care | `fc_signal` | Send two or more for help; if alone, stabilise then go (NPS). Leaving a casualty alone is a hard call; the text does not decide it for them. PLB only: satellite messenger SOS still has no source (same gap as `ps_call_*`). |
+| field_care | `fc_visible` | Threes, mirror, ground signals, fire only when fire danger is low (USFS, NPS). |
+| field_care | `fc_shelter` | Warm, dry, insulated from the ground, vapor barrier (JTS PCC, USU guide, AHA/ARC 7.7). |
+| field_care | `fc_tq`, `fc_tq_check` | Lay: check tightness at every check and after every move, keep the time visible, never loosen or remove, however long. |
+| field_care | `fc_tq_medic` (`level = "medic"`) | States the JTS conversion windows (under 2 h TCCC, 2 to 6 h PCC, never after 6 h) and opens with "trained medics only". It is shown to lay users, tagged. Keep it, move it to a responder pack, or drop it? |
+| field_care | `fc_log` | Check every 15 to 30 minutes while badly hurt (JTS critical interval), less often once steady. Adult danger limits for breathing, fewer than 10 or more than 24 a minute, come from the WMS 2013 field algorithm's "severe injury" definition. **No child or infant ranges were sourced.** Pulse is counted but has no danger limit in the text. AVPU is written out in plain words. |
+| field_care | `fc_alert`, `fc_drink`, `fc_nil_mouth` | Fluids and food only if fully alert, can swallow, not vomiting. No exclusion for belly injuries (JTS gives oral fluids to "any casualty who can tolerate it"; no lay source read addresses abdominal trauma). No rehydration recipe (the lint would rightly read teaspoons as a dose; the text says mix as the packet says). Someone who stays drowsy for a day gets nothing by mouth: needs a clinician's rule. |
+| field_care | `fc_wounds` | Daily wash and irrigation with drinking water, dressing changes; packing and dressings that stopped a bad bleed stay in place. |
+| field_care | `fc_infect`, `fc_infect_act` | Infection signs from JTS (color, drainage, pain, odor) plus fever over 38 C. Severity serious, evacuation stays at the field-care default (soon) unless they get worse. Should infection with fever be "now"? Antibiotics are not mentioned (scope). "Red streaks" was left out: no source read. |
+| field_care | `fc_skin` | Turn at least every two hours, hourly on hard ground; pad back of head, elbows, tailbone, heels; non-blanching redness (JTS ID 70). With a possible spine injury, shift only with helpers keeping head, neck and body in line. **No lay log-roll technique** is given; WMS 2024 prefers lift-and-slide over log-roll. Needs wording and an illustration. |
+| field_care | `fc_toilet` | Any container; record each pee; much less pee can mean more fluid needed or getting worse; cathole 15-20 cm, 200 m from water. No urine-color guidance (not in sources read). |
+| field_care | `fc_worse`, `fc_keep`, `fc_worse_act` | Recheck loop, `max_visits = 4`, then the hold outcome. "Getting worse" sends the helper back to the primary survey; a clinician may want a specific re-bleed or tourniquet check first. `max_visits` is arbitrary. |
+| field_care | `fc_out_hold` (soon), `fc_out_worse` (now) | Field care never lowers evacuation (the engine keeps the highest), but its hold outcome is "soon", so a probable sprain with no signal reads "soon" rather than "self". |
+| head_spine | `hs_neuro_hi`, `hs_neuro_lo` (new) | Numbness, tingling, weakness or can't move a limb, with a wiggle-and-squeeze check. Any yes: critical, spinal cord protection, now (WMS 2013 step 4; NEXUS; Canadian rule paresthesias). Asked even without a high-energy mechanism. |
+| head_spine | `hs_neck_lo` (new) | Neck or midline back pain without a high-energy mechanism: treat as a possible neck injury, evacuate now. Lay helpers are not asked to press on the spine (NEXUS midline tenderness is a clinician's test). |
+| head_spine | `hs_cord` (new) | Keep still, padding on both sides of the head, no stiff collar (WMS 2024 summary), don't let them walk or sit up (inferred from "reduce motion"; confirm), side position with the body in line if they vomit. |
+| head_spine | (unchanged) | With a high-energy mechanism the lay path never rules a spine injury out, even with no pain and no neurologic signs. WMS lets trained rescuers use NEXUS or the Canadian rule (Grade 1A) and lets alert, reliable patients self-extricate. Should any lay rule-out exist when help is days away? |
+| fracture | `fx_support` (changed) | "Don't ask them to test it by moving or standing on it" became "Don't force them to move it or stand on it", because the Ottawa question asks whether they can take four steps now. Red Cross says not to assume no break because they can move it; the Ottawa bone-tenderness check is what answers that. |
+| fracture | `fx_ankle`, `fx_ottawa_walk`, `fx_ottawa_bone` (new) | Ottawa ankle and foot rules, asked only for an ankle or foot with no deformity, open wound, hip/pelvis/thigh injury or poor circulation. Children under 5 answer no (rules validated from age 5). The four bone points are described in plain words; they need an illustration and a reviewer's wording. The rules were validated in emergency departments, applied by clinicians. |
+| fracture | `fx_sprain`, `fx_out_sprain` (new, evacuate **self**) | Probable sprain: firm wrap or lace-up support, cold for pain, walk as pain allows (AAFP 2012, SORT B). This is the only new path that lowers an expected evacuation (`minor-ankle-sprain-bears-weight` now expects at most "self"). |
+
+### F.3 Judgment calls a clinician should know about
+
+- **The text lint.** `eval/forbidden.toml` pattern `medicine-dose-words` matches "every N
+  hours" written with digits. The turning interval in `fc_skin` is written "every two
+  hours" in words. It is a repositioning interval, not a dose, so the wording is honest,
+  but the reviewer should know the lint did not look at it.
+- **No measure node.** A skipped measure takes the worst range, which would put a false
+  "breathing very slow" red flag on anyone who can't count breaths. The breathing limits
+  are in the log text instead, and the recheck question asks about change.
+- **Several new facts are compound** (`wound.infection_signs`,
+  `condition.worsening`, `spine.neuro_signs`): any one sign means yes.
+- **Field care runs last** (priority 20). In an everything-unsure case the injury
+  protocols come first and warmth and signalling come only at the end of the session.
+  An early "keep them warm" already exists in `ps_warm_r` and `ps_warm_u`.
+
+### F.4 Still needs a source (not written)
+
+- When to walk or carry someone out rather than wait.
+- Child and infant vital-sign ranges for the log.
+- Lay log-roll or lift-and-slide technique.
+- Pain care in prolonged lay care (no medicines on the lay path; non-drug measures
+  not sourced).
+- Frostbite and cold injury during an overnight hold (AHA/ARC 7.8 was read in the
+  first pass but no frostbite protocol exists).
+- When lay CPR may stop when no help is coming.
+- Eye care, mouth care and clot prevention for someone lying for days (JTS ID 70
+  covers mouth care for medical responders; not carried into the lay text).

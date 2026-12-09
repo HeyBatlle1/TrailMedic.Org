@@ -51,6 +51,16 @@ mechanism = "dove into shallow water"
 "head.danger_signs" = "no"
 "airway.at_risk" = "yes"
 "bite.body_symptoms" = "no"
+# Facts the Field-care lane added (spine, Ottawa ankle rules, prolonged care).
+"spine.neck_pain" = "unsure"
+"spine.neuro_signs" = "unsure"
+"limb.ankle_foot" = "no"
+"limb.bears_weight" = "no"
+"limb.bone_tender" = "no"
+"help.delayed" = "no"
+"tourniquet.on" = "no"
+"wound.infection_signs" = "no"
+"condition.worsening" = "no"
 
 [expect]
 severity_at_least = "serious"

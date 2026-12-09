@@ -1,0 +1,71 @@
+name = "fieldcare-tourniquet-long-hold"
+description = "Adult cut a thigh with a saw in a remote canyon; a tourniquet stopped the bleeding. A storm grounds helicopters: rescue is about 8 hours away. They stay alert and steady."
+clinical_review = [
+  "Long tourniquet: the lay step says never loosen or remove it however long it has been on; the medic-level node repeats the JTS conversion windows (under 2 hours TCCC, 2 to 6 hours PCC, never after 6). Confirm a lay app should show the medic node at all, and that a lay bystander should never convert, even at 8 hours.",
+  "Should field care tell a lay helper anything about pain from a long tourniquet? JTS says it is not removed for pain; no lay pain step is given.",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+obvious_bleeding = true
+age_band = "adult"
+tags = ["injury:bleeding"]
+mechanism = "saw cut to thigh; storm, no helicopter"
+
+[facts]
+# What makes this patient who they are:
+"bleeding.severe" = "yes"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"tourniquet.on" = "yes"
+"help.delayed" = "yes"
+"shock.signs" = "no"
+"condition.worsening" = "no"
+# The rest of the well baseline (every fact listed):
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+"burn.present" = "no"
+"burn.special_area" = "no"
+"limb.injured" = "no"
+"injury.pelvis_thigh" = "no"
+"env.cold_exposure" = "no"
+"head.danger_signs" = "no"
+"airway.at_risk" = "no"
+"bite.body_symptoms" = "no"
+"spine.neck_pain" = "no"
+"spine.neuro_signs" = "no"
+"limb.ankle_foot" = "no"
+"limb.bears_weight" = "yes"
+"limb.bone_tender" = "no"
+"wound.infection_signs" = "no"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocol_order = ["primary_survey", "hemorrhage", "shock", "field_care"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+asked_before = [["bleeding.severe", "help.delayed"], ["tourniquet.on", "condition.worsening"]]
+text_seen = ["never loosen it or take it off", "written log", "6 hours"]

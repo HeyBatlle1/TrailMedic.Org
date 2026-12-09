@@ -49,6 +49,16 @@ tags = ["injury:burn"]
 "head.danger_signs" = "no"
 "airway.at_risk" = "no"
 "bite.body_symptoms" = "no"
+# Facts the Field-care lane added (spine, Ottawa ankle rules, prolonged care).
+"spine.neck_pain" = "no"
+"spine.neuro_signs" = "no"
+"limb.ankle_foot" = "no"
+"limb.bears_weight" = "yes"
+"limb.bone_tender" = "no"
+"help.delayed" = "no"
+"tourniquet.on" = "no"
+"wound.infection_signs" = "no"
+"condition.worsening" = "no"
 
 [expect]
 severity_at_most = "moderate"
