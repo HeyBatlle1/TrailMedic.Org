@@ -106,6 +106,7 @@ review = "unreviewed"
 bucket = "immediate"
 recheck = true
 max_visits = 10
+after_max = "ch_out_persist"
 text = "Shout for someone to call for help. Stand behind them. Give 5 firm blows between the shoulder blades with the heel of your hand. Then give 5 abdominal thrusts (the Heimlich maneuver) from behind. Keep switching: 5 back blows, 5 thrusts. If they are pregnant, or you can't get your arms around them, give chest thrusts instead of abdominal thrusts."
 cite = [
   { source = "aha-bls-adult-2025", locator = "Sec 10.1 recs 1-2; Sec 10.3 recs 1-2 (chest thrusts in late pregnancy or when you can't encircle the abdomen)" },
@@ -180,6 +181,7 @@ review = "unreviewed"
 bucket = "immediate"
 recheck = true
 max_visits = 10
+after_max = "ch_out_persist"
 text = "Shout for someone to call for help. Give 5 firm blows between the shoulder blades with the heel of your hand. Then give 5 chest thrusts: quick, firm pushes on the center of the breastbone. Keep switching: 5 back blows, 5 chest thrusts. Never give abdominal thrusts to a baby."
 cite = [
   { source = "aha-pbls-2025", locator = "Sec 6.3 FBAO, rec 2 (infants: alternate 5 back blows and 5 chest thrusts; no abdominal thrusts)" },
@@ -279,4 +281,16 @@ evacuate = "soon"
 text = "Their airway is clear. Stay with them and watch their breathing until a medical professional has checked them."
 cite = [
   { source = "aha-fbao-algo-2025", locator = "Step 3 (after the object is out, monitor until advanced care arrives)" },
+]
+
+[[node]]
+id = "ch_out_persist"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Don't stop. Keep repeating 5 back blows and 5 thrusts until the object comes out, rescuers take over, or they stop responding. If they stop responding, lower them to the ground and start CPR."
+cite = [
+  { source = "aha-fbao-algo-2025", locator = "Step 3 (repeat until the object is out or the person becomes unresponsive)" },
+  { source = "aha-bls-adult-2025", locator = "Sec 10.2 rec 1" },
 ]

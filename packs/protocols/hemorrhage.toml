@@ -89,6 +89,7 @@ cite = [
   label = "Groin, armpit, or where an arm or leg joins the body"
   next = "hem_pack"
   severity = "critical"
+  worst = true
   red_flag = "Bleeding where a tourniquet can't go"
   [[node.answer]]
   value = "head_neck"
