@@ -10,7 +10,6 @@ rust-version = "1.85"
 
 [workspace.dependencies]
 tm-engine = { path = "crates/tm-engine" }
-tm-packs = { path = "crates/tm-packs" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
