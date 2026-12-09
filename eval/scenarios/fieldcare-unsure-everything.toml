@@ -1,0 +1,25 @@
+name = "fieldcare-unsure-everything"
+description = "Responsive adult; the intake says help is far away. The bystander can't answer anything else."
+clinical_review = [
+  "Everything unsure with no evacuation: field care runs last, after every other protocol the unsure answers queued. Is that order right, or should warmth and signalling come earlier when nothing else is known?",
+  "An unsure choking answer ends the primary survey early (choking first), so only choking and field care run here; the other screens wait for a rerun of the first check.",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+tags = ["env:no_evac"]
+
+[facts]
+"scene.safe" = "yes"
+"responsive" = "yes"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "field_care"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+text_seen = ["written log", "nothing to eat or drink"]
+max_steps = 300

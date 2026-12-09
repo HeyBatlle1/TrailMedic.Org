@@ -1,7 +1,7 @@
 name = "fall-from-height-spine"
 description = "Adult fell about 4 m from a ledge; alert, complains of neck pain."
 clinical_review = [
-  "Vocabulary gap: no facts for neck or back pain, numbness, tingling or weakness, which decide spinal precautions; propose spine.neck_pain and spine.neuro_signs.",
+  "spine.neck_pain and spine.neuro_signs now exist (WMS 2013 algorithm, NEXUS / Canadian C-spine). With a high-energy mechanism the content never lets a lay helper rule a spine injury out, even with no pain and no neurologic signs; confirm, given WMS lets alert, reliable patients self-extricate.",
 ]
 default = "unsure"
 
@@ -51,6 +51,16 @@ mechanism = "fell about 4 m"
 "head.danger_signs" = "no"
 "airway.at_risk" = "no"
 "bite.body_symptoms" = "no"
+# Facts the Field-care lane added (spine, Ottawa ankle rules, prolonged care).
+"spine.neck_pain" = "yes"
+"spine.neuro_signs" = "no"
+"limb.ankle_foot" = "no"
+"limb.bears_weight" = "yes"
+"limb.bone_tender" = "no"
+"help.delayed" = "no"
+"tourniquet.on" = "no"
+"wound.infection_signs" = "no"
+"condition.worsening" = "no"
 
 [expect]
 severity_at_least = "moderate"

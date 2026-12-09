@@ -108,6 +108,44 @@ url = "https://usfa.fema.gov/prevention/life-safety-hazards/burns-first-aid-911"
 distribution = "None shown on the page. FEMA public web content."
 use = "ingest"
 
+# Added by the Field-care lane (2026-12-09): prolonged care, signalling.
+
+[[source]]
+id = "jts-pcc-2021"
+title = "Prolonged Casualty Care Guidelines (Clinical Practice Guideline ID 91)"
+publisher = "Joint Trauma System, Defense Health Agency (US DoD)"
+edition = "2021-12-21, rapid update June 2023"
+url = "https://jts.health.mil/assets/docs/cpgs/prolonged_casualty_care_guidelines_21_dec_2021_id91.pdf"
+distribution = "None shown in the text read. US DoD clinical practice guideline on a public .mil site. Written for military medical personnel; pages read: 1 to about 35 (through Pain Management); Wound Care, Splinting and Burns sections were past the reader's reach."
+use = "ingest"
+
+[[source]]
+id = "jts-nursing-pcc-2025"
+title = "Nursing Interventions, Wound Care, and Splint Management in Prolonged Casualty Care (Clinical Practice Guideline ID 70)"
+publisher = "Joint Trauma System, Defense Health Agency (US DoD)"
+edition = "2025-07-08 (v1.1; supersedes 2018-07-22)"
+url = "https://jts.health.mil/assets/docs/cpgs/Nursing_Interventions_PCC_08_July_2025_ID70_v1.1.pdf"
+distribution = "None shown in the text read. US DoD clinical practice guideline on a public .mil site. Written for medical responders."
+use = "ingest"
+
+[[source]]
+id = "nps-emergency-plan"
+title = "Outdoor Emergency Plan"
+publisher = "National Park Service, US Department of the Interior"
+edition = "PDF as read 2026-12-09 (undated)"
+url = "https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf"
+distribution = "None shown in the document. NPS public safety material."
+use = "ingest"
+
+[[source]]
+id = "usfs-backcountry"
+title = "Backcountry Safety (Pacific Southwest Region wilderness)"
+publisher = "USDA Forest Service, Pacific Southwest Region"
+edition = "last updated 2026-11-18"
+url = "https://www.fs.usda.gov/r05/wilderness/backcountry-safety"
+distribution = "None shown on the page. USDA Forest Service public web content."
+use = "ingest"
+
 # Review-only government sources: used in docs/CLINICAL-REVIEW.md to check the old
 # Guides.tsx content. No protocol cites them.
 
@@ -221,6 +259,53 @@ publisher = "American College of Surgeons"
 edition = "web page as read 2026-12-09"
 url = "https://www.facs.org/media-center/resources-for-journalists/stop-the-bleed-resources-for-journalists/"
 distribution = "Copyright 1996-2026 American College of Surgeons."
+use = "cite_only"
+
+# Added by the Field-care lane (2026-12-09).
+
+[[source]]
+id = "usu-pcc-lay-2025"
+title = "A Practical Guide to Prolonged Casualty Care (layperson's guide; Givens M, Stockton CM, eds.)"
+publisher = "Henry M. Jackson Foundation for the Advancement of Military Medicine, with the Uniformed Services University (CHAMP)"
+edition = "2025, ISBN 979-8-9994833-1-7"
+url = "https://champ.usuhs.edu/sites/default/files/2025-09/Layperson%27s_Guide_to_Prolonged_Casualty_Care.pdf"
+distribution = "Copyright 2025 Henry M. Jackson Foundation; licensed CC BY-NC-SA 4.0 (with a US Government license clause). Treated as cite_only because of the NonCommercial and ShareAlike terms. Pages read: front matter and table of contents, Chapters 1-4 and Chapter 5 pp. 65-74. The reader stopped at p. 74, so the rest of Chapter 5 (pressure sores, toileting), Chapters 6-16 and the appendices (tourniquets, dressings, oral rehydration, urine output) were NOT read."
+use = "cite_only"
+
+[[source]]
+id = "wms-spine-2013"
+title = "Wilderness Medical Society Practice Guidelines for Spine Immobilization in the Austere Environment (Quinn R, Williams J, Bennett B, et al. Wilderness Environ Med 2013;24(3):241-252, doi:10.1016/j.wem.2013.03.004)"
+publisher = "Wilderness Medical Society / Wilderness & Environmental Medicine"
+edition = "2013 (superseded by the 2019 and 2024 updates, whose full text could not be reached)"
+url = "https://journals.sagepub.com/doi/full/10.1016/j.wem.2013.03.004"
+distribution = "Copyright The Author(s) 2013. Shown as free access; no licence named."
+use = "cite_only"
+
+[[source]]
+id = "wms-spine-summary-2024"
+title = "2024 Spine Summary (summary of the WMS Clinical Practice Guidelines for Spinal Cord Protection: 2024 Update)"
+publisher = "Wilderness Medical Society"
+edition = "web page as read 2026-12-09 (undated; WMS magazine)"
+url = "https://wms.org/magazine/1476/2024-Spine-Summary/default.aspx"
+distribution = "No statement seen; treated as copyrighted. Summarises the guideline; the algorithm image was not readable."
+use = "cite_only"
+
+[[source]]
+id = "aafp-ankle-2012"
+title = "Update on Acute Ankle Sprains (Tiemstra JD. Am Fam Physician 2012;85(12):1170-1176)"
+publisher = "American Academy of Family Physicians"
+edition = "2012-06-15"
+url = "https://www.aafp.org/afp/2012/0615/p1170"
+distribution = "Copyright American Academy of Family Physicians; personal, non-commercial viewing only."
+use = "cite_only"
+
+[[source]]
+id = "aafp-ankle-2004"
+title = "Evaluating the Patient with an Ankle or Foot Injury (Ebell MH. Am Fam Physician 2004;70(8):1535-1536)"
+publisher = "American Academy of Family Physicians"
+edition = "2004-10-15"
+url = "https://www.aafp.org/pubs/afp/issues/2004/1015/p1535.html"
+distribution = "Copyright American Academy of Family Physicians; personal, non-commercial viewing only."
 use = "cite_only"
 
 # Review-only copyrighted sources (docs/CLINICAL-REVIEW.md). No protocol cites them.

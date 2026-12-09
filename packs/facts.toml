@@ -196,3 +196,61 @@ text = "Drowsy, vomiting, or you will have to leave them alone"
 key = "bite.body_symptoms"
 kind = "bool"
 text = "After a snakebite: vomiting, trouble breathing or seeing, numbness or tingling in face or limbs, muscle twitching, metallic or rubbery taste, fainting"
+
+# ---------------------------------------------------------------------------
+# Added by the Field-care lane (2026-12-09)
+# ---------------------------------------------------------------------------
+
+# Spine (head_spine). WMS 2013 algorithm and the NEXUS / Canadian C-spine criteria it
+# cites: any neurologic deficit means protect the spine; spine pain is the other
+# lay-observable criterion. Asked so a spine injury is caught even without a big fall.
+[[fact]]
+key = "spine.neck_pain"
+kind = "bool"
+text = "Pain in the neck or down the middle of the back since the injury"
+
+[[fact]]
+key = "spine.neuro_signs"
+kind = "bool"
+text = "Since the injury: numbness, tingling, weakness, or can't move an arm or leg"
+
+# Ottawa ankle and foot rules (AAFP 2012, 2004). Three facts, because the rule needs
+# all of them: the injury is an ankle or foot, weight bearing for four steps, and no
+# bone tenderness at the four rule points.
+[[fact]]
+key = "limb.ankle_foot"
+kind = "bool"
+text = "The injury is only to an ankle or foot"
+
+[[fact]]
+key = "limb.bears_weight"
+kind = "bool"
+text = "Could take four steps on it without help right after the injury and can now (limping is fine)"
+
+[[fact]]
+key = "limb.bone_tender"
+kind = "bool"
+text = "Sharp pain when pressing the Ottawa points: back edge or tip of either ankle knob, the base of the fifth metatarsal (outer foot), or the navicular (inner foot)"
+
+# Prolonged / no-evacuation care (field_care). help.delayed is the primary-survey
+# screen that adds env:no_evac. The Joint Trauma System calls care past the first
+# hour prolonged care.
+[[fact]]
+key = "help.delayed"
+kind = "bool"
+text = "Help is likely more than about an hour away, or may not come"
+
+[[fact]]
+key = "tourniquet.on"
+kind = "bool"
+text = "A tourniquet is on the person"
+
+[[fact]]
+key = "wound.infection_signs"
+kind = "bool"
+text = "A wound's skin is changing color or redder, has pus or cloudy fluid, more pain, a bad smell, or the person has a fever"
+
+[[fact]]
+key = "condition.worsening"
+kind = "bool"
+text = "Worse than at the last check: breathing, pulse, alertness, skin, bleeding or pain"

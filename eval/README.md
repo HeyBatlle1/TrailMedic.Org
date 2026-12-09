@@ -126,6 +126,7 @@ The plan fixes facts and protocol ids but not intake tags. These scenarios use:
 | `bite:snake` | envenomation |
 | `allergy:reaction` | anaphylaxis |
 | `airway:choking` | choking |
+| `env:no_evac` | field_care (help is hours or days away) |
 
 `shock` and `unresponsive` are expected to be queued by answers (`shock.signs`,
 `responsive`), not by tags. Once packs exist, `tm-eval check` warns about any scenario tag

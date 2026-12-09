@@ -7,7 +7,7 @@
 #   allergy:severe -> anaphylaxis    injury:head_spine -> head_spine
 #   injury:fracture -> fracture      injury:burn -> burns
 #   env:heat -> heat_illness         env:cold -> hypothermia
-#   bite:snake -> envenomation
+#   bite:snake -> envenomation      env:no_evac -> field_care
 
 [protocol]
 id = "primary_survey"
@@ -483,21 +483,48 @@ cite = [
   [[node.answer]]
   value = "yes"
   label = "Yes"
-  next = "ps_warm_r"
+  next = "ps_delay_r"
   severity = "serious"
   red_flag = "Snakebite"
   add_tags = ["bite:snake"]
   [[node.answer]]
   value = "no"
   label = "No"
+  next = "ps_delay_r"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_delay_r"
+  severity = "serious"
+  red_flag = "Snakebite"
+  add_tags = ["bite:snake"]
+
+[[node]]
+id = "ps_delay_r"
+kind = "question"
+asks = "help.delayed"
+level = "lay"
+review = "unreviewed"
+text = "Is help likely to take more than about an hour to reach you, or might it not come at all? Think: no signal, bad weather, night, a long carry to a road, or nobody knows where you are."
+cite = [
+  { source = "jts-pcc-2021", locator = "Guideline User Notes, p. 8 (care past the first hour is prolonged care: Role 1a under 1 hour, 1b 1-4 hours, 1c over 4 hours)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 4, pp. 60-61 (work as if help could arrive in 30-60 minutes; if help has not arrived or will not come soon, begin prolonged care)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, an hour or more, or it may not come"
+  next = "ps_warm_r"
+  worst = true
+  add_tags = ["env:no_evac"]
+  [[node.answer]]
+  value = "no"
+  label = "No, help is close"
   next = "ps_warm_r"
   [[node.answer]]
   value = "unsure"
   label = "Not sure"
   next = "ps_warm_r"
-  severity = "serious"
-  red_flag = "Snakebite"
-  add_tags = ["bite:snake"]
+  add_tags = ["env:no_evac"]
 
 [[node]]
 id = "ps_warm_r"
@@ -647,21 +674,48 @@ cite = [
   [[node.answer]]
   value = "yes"
   label = "Yes"
-  next = "ps_warm_u"
+  next = "ps_delay_u"
   severity = "serious"
   red_flag = "Possible spine injury"
   add_tags = ["injury:head_spine"]
   [[node.answer]]
   value = "no"
   label = "No"
+  next = "ps_delay_u"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_delay_u"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  add_tags = ["injury:head_spine"]
+
+[[node]]
+id = "ps_delay_u"
+kind = "question"
+asks = "help.delayed"
+level = "lay"
+review = "unreviewed"
+text = "Is help likely to take more than about an hour to reach you, or might it not come at all? Think: no signal, bad weather, night, a long carry to a road, or nobody knows where you are."
+cite = [
+  { source = "jts-pcc-2021", locator = "Guideline User Notes, p. 8 (care past the first hour is prolonged care: Role 1a under 1 hour, 1b 1-4 hours, 1c over 4 hours)" },
+  { source = "usu-pcc-lay-2025", locator = "Ch. 4, pp. 60-61 (work as if help could arrive in 30-60 minutes; if help has not arrived or will not come soon, begin prolonged care)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, an hour or more, or it may not come"
+  next = "ps_warm_u"
+  worst = true
+  add_tags = ["env:no_evac"]
+  [[node.answer]]
+  value = "no"
+  label = "No, help is close"
   next = "ps_warm_u"
   [[node.answer]]
   value = "unsure"
   label = "Not sure"
   next = "ps_warm_u"
-  severity = "serious"
-  red_flag = "Possible spine injury"
-  add_tags = ["injury:head_spine"]
+  add_tags = ["env:no_evac"]
 
 [[node]]
 id = "ps_warm_u"
