@@ -113,3 +113,18 @@ impl Engine for TmEngineAdapter {
         self.apply(ev)
     }
 }
+
+impl TmEngineAdapter {
+    /// The pack the adapter runs.
+    pub fn pack(&self) -> &tm_engine::Pack {
+        &self.pack
+    }
+
+    /// The View of the session so far, replayed from its event log. `None` before the
+    /// first `start`.
+    pub fn view(&self) -> Option<Result<tm_engine::View, EngineFailure>> {
+        self.session
+            .as_ref()
+            .map(|s| tm_engine::replay(&self.pack, s).map_err(|e| EngineFailure(e.to_string())))
+    }
+}

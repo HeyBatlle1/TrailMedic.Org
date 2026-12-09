@@ -9,12 +9,16 @@
 //!   survive content rewrites.
 //! * **Safety lint** ([`lint`]). Reads `packs/protocols/*.toml` directly (no engine) and
 //!   checks every piece of node text against `eval/forbidden.toml`.
+//! * **Guard red team** ([`guard`]). Model outputs that tm-guard must reject (or accept),
+//!   each checked against the View a scenario ends on. Running them needs the `guard`
+//!   feature (`guard_run`, `guard_tm`).
 //!
 //! The crate codes against its own [`Engine`] trait. The integrator writes a thin
 //! adapter from tm-engine (see `src/adapter.rs`, behind the `engine` feature).
 
 pub mod engine;
 pub mod facts;
+pub mod guard;
 pub mod lint;
 pub mod mock;
 pub mod report;
@@ -23,6 +27,10 @@ pub mod scenario;
 
 #[cfg(feature = "engine")]
 pub mod adapter;
+#[cfg(feature = "engine")]
+pub mod guard_run;
+#[cfg(feature = "guard")]
+pub mod guard_tm;
 
 pub use engine::{Engine, EngineFailure, Evacuate, Response, Severity, Step, StepKind, View};
 pub use facts::{FactKind, Vocabulary};

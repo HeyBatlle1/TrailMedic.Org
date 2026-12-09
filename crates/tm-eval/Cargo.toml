@@ -16,11 +16,20 @@ default = []
 # Turns on the tm-engine adapter (src/adapter.rs), `tm-eval run`, and the
 # ignored live-scenario test. The integrator fills in the adapter.
 engine = ["dep:tm-engine", "dep:tm-packs"]
+# Runs eval/guard/*.toml through tm-guard (`tm-eval guard`, tests/guard.rs). The plan's
+# form is `guard = ["engine", "dep:tm-guard"]`, but Cargo reads every optional path
+# dependency's manifest even when its feature is off, so the dependency cannot be
+# declared before crates/tm-guard exists. Until it does, `--features guard` fails to
+# compile (unresolved crate `tm_guard`). When lane/guard merges, the integrator:
+#   1. adds under [dependencies]:  tm-guard = { path = "../tm-guard", optional = true }
+#   2. changes this line to:       guard = ["engine", "dep:tm-guard"]
+guard = ["engine"]
 
 [dependencies]
 serde = { workspace = true }
 thiserror = { workspace = true }
 toml = "0.8"
+serde_json = { workspace = true }
 regex = "1"
 # The forbidden-advice matcher is shared with the model-output guard.
 tm-guard = { path = "../tm-guard", features = ["load"] }
