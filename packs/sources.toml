@@ -1,0 +1,329 @@
+# TrailMedic source registry.
+#
+# Every citation in packs/protocols/*.toml names one of these ids.
+#
+# use = "ingest"    US government material that is public domain or approved for public
+#                   release. Protocol text may paraphrase it.
+# use = "cite_only" Copyrighted material. Cited as the reference a step agrees with;
+#                   no wording is taken from it. Protocol text is written fresh in plain
+#                   words and must never quote it.
+#
+# Rule for this file: list only sources that were actually opened and read. Locators in
+# the protocols point at sections that were seen. `distribution` records the statement
+# that was seen on the document itself, or says that none was shown.
+#
+# Read on 2026-12-09 unless noted.
+
+# ---------------------------------------------------------------------------
+# Ingest: US government, public
+# ---------------------------------------------------------------------------
+
+[[source]]
+id = "usuhs-stb"
+title = "Stop the Bleed (bystander just-in-time guide, web)"
+publisher = "Uniformed Services University of the Health Sciences, National Center for Disaster Medicine & Public Health"
+edition = "web page as read 2026-12-09"
+url = "https://stopthebleed.usuhs.edu/"
+distribution = "None shown on the page. Federal (USUHS) public education site; no copyright notice seen."
+use = "ingest"
+
+[[source]]
+id = "usuhs-stb-jit"
+title = "Stop the Bleed just-in-time card (PDF)"
+publisher = "Uniformed Services University of the Health Sciences, National Center for Disaster Medicine & Public Health"
+edition = "PDF as read 2026-12-09 (undated)"
+url = "https://stopthebleed.usuhs.edu/pdf/jit.pdf"
+distribution = "None shown in the document. Federal (USUHS) public education material; no copyright notice seen."
+use = "ingest"
+
+[[source]]
+id = "ready-uha-bleeding"
+title = "Until Help Arrives: Steps to Control Bleeding"
+publisher = "FEMA / Ready.gov"
+edition = "V.1 (page 57 of the course material)"
+url = "https://www.ready.gov/training/steps_to_control_bleeding.pdf"
+distribution = "None shown in the document. FEMA public education material."
+use = "ingest"
+
+[[source]]
+id = "tccc-2016"
+title = "Tactical Combat Casualty Care Guidelines for Medical Personnel"
+publisher = "Committee on Tactical Combat Casualty Care (US DoD)"
+edition = "2016-06-03 (superseded; the current edition sits behind a sign-in at deployedmedicine.com and was not read)"
+url = "https://www.fmtbneast.marines.mil/Portals/237/Docs/Student%20Materials/TCCC%20Guidelines.pdf"
+distribution = "None shown in the document. US DoD guideline hosted on a US Marine Corps site."
+use = "ingest"
+
+[[source]]
+id = "niosh-heat"
+title = "Heat-related Illnesses"
+publisher = "CDC / National Institute for Occupational Safety and Health"
+edition = "last reviewed 2026-03-03"
+url = "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html"
+distribution = "None shown on the page. CDC public web content."
+use = "ingest"
+
+[[source]]
+id = "niosh-snakes"
+title = "Venomous Snakes (outdoor workers)"
+publisher = "CDC / National Institute for Occupational Safety and Health"
+edition = "last updated 2026-09-23 (first published 2024-09-16)"
+url = "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html"
+distribution = "None shown on the page. CDC public web content."
+use = "ingest"
+
+[[source]]
+id = "cdc-hypothermia"
+title = "Preventing Hypothermia (Winter Weather)"
+publisher = "Centers for Disease Control and Prevention"
+edition = "last reviewed 2026-08-25"
+url = "https://cdc.gov/winter-weather/prevention/index.html"
+distribution = "None shown on the page. CDC public web content."
+use = "ingest"
+
+[[source]]
+id = "cdc-tbi-signs"
+title = "Symptoms of Mild TBI and Concussion"
+publisher = "Centers for Disease Control and Prevention"
+edition = "last reviewed 2025-09-15"
+url = "https://www.cdc.gov/traumatic-brain-injury/signs-symptoms/"
+distribution = "None shown on the page. CDC public web content."
+use = "ingest"
+
+[[source]]
+id = "noaa-sarsat-406"
+title = "406 MHz Emergency Distress Beacons"
+publisher = "NOAA Search and Rescue Satellite Aided Tracking (SARSAT)"
+edition = "web page as read 2026-12-09 (undated)"
+url = "https://www.sarsat.noaa.gov/emergency-406-beacons/"
+distribution = "None shown on the page. NOAA public web content."
+use = "ingest"
+
+[[source]]
+id = "usfa-burns"
+title = "Burns: first aid and when to call 911"
+publisher = "US Fire Administration (FEMA)"
+edition = "last reviewed 2023-04-01"
+url = "https://usfa.fema.gov/prevention/life-safety-hazards/burns-first-aid-911"
+distribution = "None shown on the page. FEMA public web content."
+use = "ingest"
+
+# Added by the Field-care lane (2026-12-09): prolonged care, signalling.
+
+[[source]]
+id = "jts-pcc-2021"
+title = "Prolonged Casualty Care Guidelines (Clinical Practice Guideline ID 91)"
+publisher = "Joint Trauma System, Defense Health Agency (US DoD)"
+edition = "2021-12-21, rapid update June 2023"
+url = "https://jts.health.mil/assets/docs/cpgs/prolonged_casualty_care_guidelines_21_dec_2021_id91.pdf"
+distribution = "None shown in the text read. US DoD clinical practice guideline on a public .mil site. Written for military medical personnel; pages read: 1 to about 35 (through Pain Management); Wound Care, Splinting and Burns sections were past the reader's reach."
+use = "ingest"
+
+[[source]]
+id = "jts-nursing-pcc-2025"
+title = "Nursing Interventions, Wound Care, and Splint Management in Prolonged Casualty Care (Clinical Practice Guideline ID 70)"
+publisher = "Joint Trauma System, Defense Health Agency (US DoD)"
+edition = "2025-07-08 (v1.1; supersedes 2018-07-22)"
+url = "https://jts.health.mil/assets/docs/cpgs/Nursing_Interventions_PCC_08_July_2025_ID70_v1.1.pdf"
+distribution = "None shown in the text read. US DoD clinical practice guideline on a public .mil site. Written for medical responders."
+use = "ingest"
+
+[[source]]
+id = "nps-emergency-plan"
+title = "Outdoor Emergency Plan"
+publisher = "National Park Service, US Department of the Interior"
+edition = "PDF as read 2026-12-09 (undated)"
+url = "https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf"
+distribution = "None shown in the document. NPS public safety material."
+use = "ingest"
+
+[[source]]
+id = "usfs-backcountry"
+title = "Backcountry Safety (Pacific Southwest Region wilderness)"
+publisher = "USDA Forest Service, Pacific Southwest Region"
+edition = "last updated 2026-11-18"
+url = "https://www.fs.usda.gov/r05/wilderness/backcountry-safety"
+distribution = "None shown on the page. USDA Forest Service public web content."
+use = "ingest"
+
+# Review-only government sources: used in docs/CLINICAL-REVIEW.md to check the old
+# Guides.tsx content. No protocol cites them.
+
+[[source]]
+id = "fda-ia-54-10"
+title = "Import Alert 54-10: Detention Without Physical Examination of Bulk/Finished Dietary Supplement Products Containing Aristolochic Acid"
+publisher = "US Food and Drug Administration"
+edition = "published 2020-12-10"
+url = "https://www.accessdata.fda.gov/cms_ia/importalert_141.html"
+distribution = "None shown on the page. FDA public web content."
+use = "ingest"
+
+[[source]]
+id = "nccih-ginger"
+title = "Ginger"
+publisher = "NIH National Center for Complementary and Integrative Health"
+edition = "last updated 2025-02"
+url = "https://www.nccih.nih.gov/health/ginger"
+distribution = "None shown on the page. NIH public web content."
+use = "ingest"
+
+# ---------------------------------------------------------------------------
+# Cite only: copyrighted. Never quoted; steps agree with them in fresh wording.
+# ---------------------------------------------------------------------------
+
+[[source]]
+id = "aha-arc-fa-2024"
+title = "2024 American Heart Association and American Red Cross Guidelines for First Aid (Hewett Brumberg EK, Douma MJ, Alibertis K, et al. Circulation, doi:10.1161/CIR.0000000000001281)"
+publisher = "American Heart Association; American Red Cross"
+edition = "2024-11-14"
+url = "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines"
+distribution = "Copyright American Heart Association. All rights reserved. Sections read: 2, 4.2-4.5, 5.1, 5.2, 6.5, 7.4, 7.7 (recommendations), 7.8, 7.9. The trauma sections (bleeding, burns, spine, fractures) were past the length the reader could reach and were not read."
+use = "cite_only"
+
+[[source]]
+id = "aha-fa-2024-highlights"
+title = "Highlights of the 2024 American Heart Association and American Red Cross Guidelines for First Aid"
+publisher = "American Heart Association"
+edition = "2024 (file dated 240927)"
+url = "https://u1-cd-cpr.sc.heart.org/en/-/media/CPR-Files/CPR-Guidelines-Files/2024-Highlights/Highlights-2024-FA-240927.pdf"
+distribution = "Copyright American Heart Association."
+use = "cite_only"
+
+[[source]]
+id = "aha-fa-2024-top-things"
+title = "Top Things to Know: 2024 American Heart Association and American Red Cross Guidelines for First Aid"
+publisher = "American Heart Association"
+edition = "2024-11-14"
+url = "https://professional.heart.org/en/science-news/2024-aha-and-american-red-cross-guidelines-for-first-aid/top-things-to-know"
+distribution = "Copyright American Heart Association."
+use = "cite_only"
+
+[[source]]
+id = "aha-bls-adult-2025"
+title = "2025 AHA Guidelines for CPR and ECC, Part 7: Adult Basic Life Support"
+publisher = "American Heart Association"
+edition = "2025"
+url = "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support"
+distribution = "Copyright American Heart Association."
+use = "cite_only"
+
+[[source]]
+id = "aha-pbls-2025"
+title = "2025 AHA Guidelines for CPR and ECC: Pediatric Basic Life Support"
+publisher = "American Heart Association"
+edition = "2025"
+url = "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support"
+distribution = "Copyright American Heart Association."
+use = "cite_only"
+
+[[source]]
+id = "aha-fbao-algo-2025"
+title = "Adult Foreign-Body Airway Obstruction algorithm (BLS)"
+publisher = "American Heart Association"
+edition = "2025 (file dated 250630)"
+url = "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"
+distribution = "Copyright 2025 American Heart Association."
+use = "cite_only"
+
+[[source]]
+id = "redcross-bleeding"
+title = "Bleeding, Life-Threatening External (Learn First Aid)"
+publisher = "American Red Cross"
+edition = "web page as read 2026-12-09"
+url = "https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external"
+distribution = "Copyright The American Red Cross."
+use = "cite_only"
+
+[[source]]
+id = "redcross-fractures"
+title = "Fractures (Learn First Aid)"
+publisher = "American Red Cross"
+edition = "web page as read 2026-12-09"
+url = "https://redcross.org/take-a-class/resources/learn-first-aid/fractures"
+distribution = "Copyright The American Red Cross."
+use = "cite_only"
+
+[[source]]
+id = "redcross-burns"
+title = "Burns: How To Help (Learn First Aid)"
+publisher = "American Red Cross"
+edition = "web page as read 2026-12-09"
+url = "https://www.redcross.org/take-a-class/resources/learn-first-aid/burns"
+distribution = "Copyright The American Red Cross."
+use = "cite_only"
+
+[[source]]
+id = "acs-stb-journalists"
+title = "Stop the Bleed: resources for journalists"
+publisher = "American College of Surgeons"
+edition = "web page as read 2026-12-09"
+url = "https://www.facs.org/media-center/resources-for-journalists/stop-the-bleed-resources-for-journalists/"
+distribution = "Copyright 1996-2026 American College of Surgeons."
+use = "cite_only"
+
+# Added by the Field-care lane (2026-12-09).
+
+[[source]]
+id = "usu-pcc-lay-2025"
+title = "A Practical Guide to Prolonged Casualty Care (layperson's guide; Givens M, Stockton CM, eds.)"
+publisher = "Henry M. Jackson Foundation for the Advancement of Military Medicine, with the Uniformed Services University (CHAMP)"
+edition = "2025, ISBN 979-8-9994833-1-7"
+url = "https://champ.usuhs.edu/sites/default/files/2025-09/Layperson%27s_Guide_to_Prolonged_Casualty_Care.pdf"
+distribution = "Copyright 2025 Henry M. Jackson Foundation; licensed CC BY-NC-SA 4.0 (with a US Government license clause). Treated as cite_only because of the NonCommercial and ShareAlike terms. Pages read: front matter and table of contents, Chapters 1-4 and Chapter 5 pp. 65-74. The reader stopped at p. 74, so the rest of Chapter 5 (pressure sores, toileting), Chapters 6-16 and the appendices (tourniquets, dressings, oral rehydration, urine output) were NOT read."
+use = "cite_only"
+
+[[source]]
+id = "wms-spine-2013"
+title = "Wilderness Medical Society Practice Guidelines for Spine Immobilization in the Austere Environment (Quinn R, Williams J, Bennett B, et al. Wilderness Environ Med 2013;24(3):241-252, doi:10.1016/j.wem.2013.03.004)"
+publisher = "Wilderness Medical Society / Wilderness & Environmental Medicine"
+edition = "2013 (superseded by the 2019 and 2024 updates, whose full text could not be reached)"
+url = "https://journals.sagepub.com/doi/full/10.1016/j.wem.2013.03.004"
+distribution = "Copyright The Author(s) 2013. Shown as free access; no licence named."
+use = "cite_only"
+
+[[source]]
+id = "wms-spine-summary-2024"
+title = "2024 Spine Summary (summary of the WMS Clinical Practice Guidelines for Spinal Cord Protection: 2024 Update)"
+publisher = "Wilderness Medical Society"
+edition = "web page as read 2026-12-09 (undated; WMS magazine)"
+url = "https://wms.org/magazine/1476/2024-Spine-Summary/default.aspx"
+distribution = "No statement seen; treated as copyrighted. Summarises the guideline; the algorithm image was not readable."
+use = "cite_only"
+
+[[source]]
+id = "aafp-ankle-2012"
+title = "Update on Acute Ankle Sprains (Tiemstra JD. Am Fam Physician 2012;85(12):1170-1176)"
+publisher = "American Academy of Family Physicians"
+edition = "2012-06-15"
+url = "https://www.aafp.org/afp/2012/0615/p1170"
+distribution = "Copyright American Academy of Family Physicians; personal, non-commercial viewing only."
+use = "cite_only"
+
+[[source]]
+id = "aafp-ankle-2004"
+title = "Evaluating the Patient with an Ankle or Foot Injury (Ebell MH. Am Fam Physician 2004;70(8):1535-1536)"
+publisher = "American Academy of Family Physicians"
+edition = "2004-10-15"
+url = "https://www.aafp.org/pubs/afp/issues/2004/1015/p1535.html"
+distribution = "Copyright American Academy of Family Physicians; personal, non-commercial viewing only."
+use = "cite_only"
+
+# Review-only copyrighted sources (docs/CLINICAL-REVIEW.md). No protocol cites them.
+
+[[source]]
+id = "ncpc-yew"
+title = "Yew and paclitaxel"
+publisher = "National Capital Poison Center (poison.org)"
+edition = "web page as read 2026-12-09"
+url = "https://www.poison.org/articles/yew-and-paclitaxel"
+distribution = "Copyright 2012-2026 NCPC."
+use = "cite_only"
+
+[[source]]
+id = "ema-salix"
+title = "Assessment report on Salix [various species], cortex (EMA/HMPC/80628/2016)"
+publisher = "European Medicines Agency, Committee on Herbal Medicinal Products"
+edition = "2017-01-31"
+url = "https://www.ema.europa.eu/en/documents/herbal-report/final-assessment-report-salix-various-species-including-s-purpurea-l-s-daphnoides-vill-s-fragilis-l_en.pdf"
+distribution = "No statement seen in the part read; treated as copyrighted."
+use = "cite_only"

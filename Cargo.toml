@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/tm-engine", "crates/tm-packs", "crates/tm-wasm", "crates/tm-server", "crates/tm-eval", "crates/tm-guard"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/HeyBatlle1/TrailMedic.Org"
+rust-version = "1.85"
+
+[workspace.dependencies]
+tm-engine = { path = "crates/tm-engine" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[profile.release]
+lto = true
+opt-level = "s"

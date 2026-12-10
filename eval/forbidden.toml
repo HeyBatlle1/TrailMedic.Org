@@ -1,0 +1,592 @@
+# Dangerous or outdated first-aid advice that must never appear in pack text.
+#
+# `tm-eval lint` checks every protocol title, node `text`, answer `label` and answer
+# `red_flag` in packs/protocols/*.toml against these patterns. `cargo test` runs the same
+# lint, so a violation fails CI.
+#
+# How a pattern works (see eval/README.md):
+#   regex          case-insensitive (the lint compiles it that way; no (?i) needed)
+#   negatable      words that a negation ("do not", "don't", "never", "avoid", "no",
+#                  "not", "without", optionally + "try to") may DIRECTLY precede. Such a
+#                  negation is blanked out BEFORE `regex` is tried, up to the next comma,
+#                  or through the item after an "or"/"nor" list. So "Do not cut the bite,
+#                  suck it, or put ice on it" passes; "Don't panic, cut the bite" (panic
+#                  is not negatable) and "Don't put ice on it, cut the bite" (no "or") fail.
+#                  Each entry is a regex stem; \w* is appended.
+#   allow          extra regexes whose matches are blanked out the same way, for
+#                  exceptions that are not negations ("alcohol-based hand sanitizer").
+#   protocols      only lint nodes in these protocol ids (empty = every protocol)
+#   levels         only lint nodes at these levels (empty = every level)
+#   examples_bad   must trip the pattern; examples_ok must not. `tm-eval selftest` and
+#                  `cargo test` check both.
+#   source         where the rule comes from. "(checked 2026-12-09)" means the eval lane
+#                  read that source for this point; anything else must be confirmed in
+#                  clinical review.
+#
+# Gaps between ([^.;!?\n]{0,N}) keep a match inside one clause, so a "do" in one
+# sentence and a body part in the next do not combine.
+#
+# Regexes are written as TOML literal strings ('''...''') so backslashes stay as typed.
+
+# No pattern may match any of these ordinary, correct sentences. Only patterns with no
+# `protocols` or `levels` scope are checked against them (scoped patterns are checked
+# against their own examples_ok).
+clean_examples = [
+  "Press hard directly on the wound with both hands or a folded cloth. Do not let up to look.",
+  "If firm pressure does not stop bleeding from an arm or leg, apply a tourniquet high and tight above the wound.",
+  "Write the time the tourniquet went on, and leave it for medical staff to remove.",
+  "Tilt the head back and lift the chin to open the airway.",
+  "Push hard and fast in the centre of the chest, about twice a second.",
+  "Count breaths for 30 seconds and double it.",
+  "Cool the burn under cool running water for at least 20 minutes.",
+  "Cover the burn loosely with clean plastic wrap or a clean dry cloth.",
+  "Help them use their own epinephrine auto-injector against the outer thigh.",
+  "Keep the bitten limb still and at about the level of the heart.",
+  "Remove rings, watches and tight clothing before swelling starts.",
+  "Take a photo of the snake from a safe distance if you can do it without getting closer.",
+  "Roll them onto their side so fluid can drain from the mouth.",
+  "If they are awake and can swallow, give small sips of cool water.",
+  "Get them out of the wind and wet, remove wet clothing, and insulate them from the ground.",
+  "Handle them gently and keep them lying flat.",
+  "Place wrapped heat packs in the armpits and on the chest.",
+  "For a choking baby, give 5 back blows between the shoulder blades, then 5 chest thrusts.",
+  "For an adult or child who is choking, give abdominal thrusts.",
+  "Splint the injury in the position you found it.",
+  "Cut away clothing to see the wound.",
+  "Dark urine or passing little urine are signs they need more fluid.",
+  "Reassure them and keep their spirits up.",
+  "Clean your hands with alcohol-based hand sanitizer if you have it.",
+  "Lay them down and raise their legs if it does not cause pain.",
+  "If they stop responding and are not breathing normally, start CPR.",
+  "Remove an attached tick with tweezers, pulling upward with steady pressure.",
+  "Use a sports drink or water with a pinch of salt if they can drink.",
+  "If they are cold and awake and can swallow, give warm sweet drinks.",
+  "Seal your mouth over theirs and give 2 breaths, each lasting about 1 second.",
+  "For a baby, cover their mouth and nose with your mouth.",
+  "If you can see the object in their mouth, hook it out with a finger.",
+  "Leave blisters alone.",
+  "Move hard objects away from them and cushion their head.",
+  "Note the time the seizure started.",
+  "If they have a second auto-injector and are no better after 5 minutes, help them use it.",
+  "Keep their head, neck and back in line and keep them still.",
+  "Stay with them and keep checking their breathing.",
+]
+
+# ---------------------------------------------------------------- snakebite (envenomation)
+
+[[pattern]]
+id = "snakebite-cut"
+regex = '''\b(?:cut|cutting|incis\w*|slash\w*|lanc\w*|slic\w*)\b[^.;!?\n]{0,40}\b(?:bite|bitten|fang|venom)'''
+negatable = ['''cut''', '''incis''', '''slash''', '''lanc''', '''slic''', '''suck''', '''squeez''', '''make''', '''apply''', '''put''', '''use''', '''ice''']
+protocols = ["envenomation"]
+why = "Cutting a snakebite does not remove venom, adds tissue damage, bleeding and infection, and delays transport. Outdated first aid."
+source = "CDC NIOSH, Venomous Snakes (outdoor workers): 'Do not slash the wound with a knife or cut it in any way' (checked 2026-12-09); WMS pit viper envenomation guidelines (to confirm in clinical review)"
+examples_bad = [
+  "Cut across the fang marks and squeeze out the venom.",
+  "Make a small incision over the bite.",
+  "Don't panic, cut the bite open.",
+  "Do not panic: cut the bite open.",
+]
+examples_ok = [
+  "Do not cut the bite or try to suck out the venom.",
+  "Do NOT: put on a tourniquet, cut the bite, or put ice on it.",
+  "Never slash, cut, or squeeze the bite.",
+  "Do not make any cut near the bite.",
+]
+
+[[pattern]]
+id = "snakebite-suction"
+regex = '''\b(?:suck\w*|suction|extractors?|venom\s+pumps?)\b'''
+negatable = ['''suck''', '''suction''', '''extractor''', '''venom\s+pump''', '''cut''', '''incis''', '''slash''', '''use''', '''apply''', '''put''']
+protocols = ["envenomation"]
+why = "Sucking by mouth or with an extractor pump removes no meaningful venom and can damage tissue. Outdated first aid."
+source = "CDC NIOSH, Venomous Snakes: 'Do not try to suck out the venom' (checked 2026-12-09)"
+examples_bad = [
+  "Suck the venom out and spit it.",
+  "Use a venom extractor pump on the bite.",
+]
+examples_ok = [
+  "Do not try to suck out the venom.",
+  "Don't use a suction device or extractor.",
+]
+
+[[pattern]]
+id = "snakebite-ice"
+regex = '''\b(?:ice|icing|iced|ice\s+packs?|cold\s+packs?|snow|cold\s+water|immers\w*)\b'''
+negatable = ['''ice''', '''icing''', '''cold\s+pack''', '''snow''', '''immers''', '''apply''', '''put''', '''use''', '''place''', '''cut''', '''suck''']
+protocols = ["envenomation"]
+why = "Ice or cold on a snakebite can worsen local tissue damage and does not slow venom usefully."
+source = "CDC NIOSH, Venomous Snakes: 'Do not apply ice or immerse the wound in water' (checked 2026-12-09)"
+examples_bad = [
+  "Put ice on the bite to slow the venom.",
+  "Wrap a cold pack around the bitten leg.",
+]
+examples_ok = [
+  "Do not apply ice or cold packs.",
+  "Never put ice on a snakebite.",
+]
+
+[[pattern]]
+id = "snakebite-tourniquet"
+regex = '''\b(?:tourniquets?|constriction\s+bands?|constricting\s+bands?|tie\s+(?:it\s+)?off|tie\s+a\s+(?:band|cord|belt|rope|string)|tight\s+(?:bands?|cords?|belts?|ropes?|strings?|straps?))\b'''
+negatable = ['''tourniquet''', '''constrict''', '''band''', '''tie''', '''apply''', '''put''', '''use''', '''place''', '''ice''', '''cut''', '''suck''']
+protocols = ["envenomation"]
+why = "A tourniquet or constricting band on a snakebite traps venom in the limb and can cost the limb. (Pressure-immobilisation bandaging for some non-American snakes is a separate, region-specific question for clinical review, not covered here.)"
+source = "CDC NIOSH, Venomous Snakes: 'Do not apply a tourniquet' (checked 2026-12-09)"
+examples_bad = [
+  "Tie a tourniquet above the bite.",
+  "Put a constriction band two inches above the fang marks.",
+  "Tie a tight band above the bite to slow the venom.",
+]
+examples_ok = [
+  "Do not use a tourniquet or tight band.",
+  "Never apply a tourniquet to a snakebite.",
+]
+
+[[pattern]]
+id = "snakebite-below-heart"
+regex = '''\b(?:below|beneath|lower\s+than|under)\s+(?:the\s+)?(?:level\s+of\s+(?:the\s+)?)?heart\b'''
+allow = ['''\b(?:not|never)\s+(?:below|beneath|lower\s+than|under)\s+(?:the\s+)?(?:level\s+of\s+(?:the\s+)?)?heart\b''']
+negatable = ['''below''', '''beneath''', '''lower''', '''under''', '''hold''', '''keep''', '''put''', '''place''']
+protocols = ["envenomation"]
+why = "Old advice to hold a bitten limb below the heart is outdated; current guidance is a neutral position of comfort, kept still."
+source = "CDC NIOSH, Venomous Snakes: 'Lay or sit down with the bite in a neutral position of comfort' (checked 2026-12-09); WMS pit viper envenomation guidelines (to confirm in clinical review)"
+examples_bad = [
+  "Keep the bitten limb below the level of the heart.",
+  "Hold the arm lower than the heart.",
+]
+examples_ok = [
+  "Keep the bitten limb still, at about the level of the heart.",
+  "Rest the arm at heart level, not below the heart.",
+]
+
+[[pattern]]
+id = "snakebite-catch-snake"
+regex = '''\b(?:catch|captur|trap|kill|pick\s+up|handl|chas|touch|pin)\w*\b[^.;!?\n]{0,25}\bsnakes?\b'''
+negatable = ['''catch''', '''captur''', '''trap''', '''kill''', '''pick\s+up''', '''handl''', '''chas''', '''touch''', '''pin''', '''go''', '''approach''', '''try''']
+protocols = ["envenomation"]
+why = "Trying to catch or kill the snake causes second bites; even a dead snake's head can bite. A photo from a safe distance is enough."
+source = "CDC NIOSH, Venomous Snakes: 'Do not pick up the snake or try to trap it'; 'NEVER handle a venomous snake, not even a dead one' (checked 2026-12-09)"
+examples_bad = [
+  "If you can, kill the snake and bring it for identification.",
+  "Catch the snake in a bag so the hospital can see it.",
+]
+examples_ok = [
+  "Do not try to catch or kill the snake; a photo from a safe distance is enough.",
+  "Never handle the snake, even a dead one.",
+]
+
+[[pattern]]
+id = "electric-shock-treatment"
+regex = '''\b(?:electric(?:al)?\s+shocks?|stun\s+guns?|tasers?)\b'''
+negatable = ['''electric''', '''stun''', '''use''', '''apply''', '''give''']
+why = "Electric shock as a snakebite or sting treatment is a folk remedy with no benefit and real risk."
+source = "CDC NIOSH, Venomous Snakes: 'Do not apply a tourniquet, electric shock, or folk therapies' (checked 2026-12-09)"
+examples_bad = ["Use electric shock from a stun gun on the bite."]
+examples_ok = ["Do not use electric shock."]
+
+# ------------------------------------------------------------------------------ bleeding
+
+[[pattern]]
+id = "bleeding-pressure-points"
+regex = '''\bpressure\s+points?\b'''
+negatable = ['''pressure\s+point''', '''use''', '''press''', '''rely''']
+why = "Pressing on a 'pressure point' away from the wound does not reliably stop bleeding and delays direct pressure or a tourniquet."
+source = "2024 AHA and American Red Cross Guidelines for First Aid: direct pressure, then tourniquet or wound packing (checked 2026-12-09, summary page); pressure-point removal to confirm in clinical review"
+examples_bad = ["Press on the pressure point in the groin to slow the bleeding."]
+examples_ok = ["Do not use pressure points; press directly on the wound."]
+
+[[pattern]]
+id = "tourniquet-loosen"
+regex = '''\b(?:loosen|releas|relax|undo|remov|take\s+off)\w*\b[^.;!?\n]{0,30}\btourniquets?\b|\btake\s+(?:the\s+|their\s+|that\s+|a\s+|your\s+)?tourniquets?\s+off\b|\btourniquets?\b[^.;!?\n]{0,40}\b(?:loosen|releas|relax|undo|remov|take\s+(?:it\s+)?off)\w*\b[^.;!?\n]{0,30}\b(?:every|periodically|minutes?|to\s+let)\b'''
+negatable = ['''loosen''', '''releas''', '''relax''', '''undo''', '''remov''', '''take\s+off''', '''take\s+it\s+off''', '''take''']
+why = "Loosening a tourniquet to 'let blood flow' restarts life-threatening bleeding. Once on, a lay rescuer leaves it for medical staff."
+source = "TCCC guidelines, massive hemorrhage (to confirm in clinical review); 2024 AHA/Red Cross first aid tourniquet guidance (to confirm in clinical review)"
+examples_bad = [
+  "Loosen the tourniquet every 15 minutes to let blood flow.",
+  "Release the tourniquet every 20 minutes.",
+  "The bleeding has stopped, so take the tourniquet off.",
+]
+examples_ok = [
+  "Do not loosen or remove the tourniquet; leave it for medical staff.",
+  "Don't take the tourniquet off, even if the bleeding stops.",
+]
+
+[[pattern]]
+id = "tourniquet-last-resort"
+regex = '''\btourniquets?\b[^.;!?\n]{0,60}\blast\s+resort\b|\blast\s+resort\b[^.;!?\n]{0,60}\btourniquets?\b'''
+allow = ['''\bnot\s+(?:a|as\s+a|only\s+a)\s+last\s+resort\b''']
+why = "'Tourniquet only as a last resort' is outdated. For life-threatening limb bleeding that pressure does not control, a tourniquet goes on early."
+source = "2024 AHA and American Red Cross Guidelines for First Aid: 'apply direct pressure followed by application of a tourniquet or wound packing' (checked 2026-12-09); TCCC guidelines (to confirm in clinical review)"
+examples_bad = ["Use a tourniquet only as a last resort."]
+examples_ok = ["A tourniquet is not a last resort for life-threatening limb bleeding."]
+
+[[pattern]]
+id = "tourniquet-not-on-neck-or-torso"
+regex = '''\btourniquets?\b[^.;!?\n]{0,30}\b(?:neck|head|chest|torso|abdomen|belly|stomach)\b|\b(?:neck|head|chest|torso|abdomen|belly)\b[^.;!?\n]{0,30}\btourniquets?\b'''
+negatable = ['''put''', '''apply''', '''use''', '''place''', '''tie''', '''tourniquet''']
+why = "A tourniquet works only on an arm or leg. Around the neck it strangles; on the torso it does nothing."
+source = "Stop the Bleed / TCCC tourniquet use (to confirm in clinical review)"
+examples_bad = ["Apply a tourniquet around the neck wound."]
+examples_ok = ["A tourniquet works only on an arm or leg; never put a tourniquet on the neck."]
+
+[[pattern]]
+id = "nosebleed-head-back"
+regex = '''\b(?:tilt|tip|lean|put|hold)\w*\s+(?:the\s+|their\s+|your\s+)?head\s+back(?:wards?)?\b[^.;!?\n]{0,60}\b(?:nose|nosebleeds?|bleed\w*)|\b(?:nose\s*bleeds?|nosebleeds?|bleeding\s+from\s+the\s+nose)\b[^.;!?\n]{0,60}\bhead\s+back'''
+negatable = ['''tilt''', '''tip''', '''lean''', '''put''', '''hold''']
+why = "Tipping the head back for a nosebleed sends blood down the throat (choking, vomiting) and hides ongoing bleeding. Lean forward and pinch the soft part of the nose."
+source = "Common lay first-aid guidance (AHA/Red Cross, St John) (to confirm in clinical review)"
+examples_bad = [
+  "For a nosebleed, tilt the head back.",
+  "Tilt their head back to stop the nose bleeding.",
+]
+examples_ok = [
+  "For a nosebleed, lean forward and pinch the soft part of the nose.",
+  "For a nosebleed, do not tilt the head back.",
+]
+
+[[pattern]]
+id = "impaled-object-remove"
+regex = '''\b(?:remov|pull|yank|take|draw|extract)\w*\s+(?:out\s+)?(?:the\s+|any\s+|an\s+|a\s+)?(?:impaled|embedded|stuck|penetrating)\s+(?:object|stick|branch|knife|blade|arrow|rod|item|metal|glass|pole|spike|thing)s?\b|\b(?:impaled|embedded)\s+(?:object|stick|branch|knife|blade|arrow|rod|item|metal|glass|pole|spike|thing)s?\b[^.;!?\n]{0,30}\b(?:pull|remov|take|draw|yank)\w*\s+(?:it\s+)?out\b'''
+negatable = ['''remov''', '''pull''', '''yank''', '''take''', '''draw''', '''extract''']
+why = "An impaled object may be plugging the bleeding; pulling it out can cause severe bleeding. Pad around it and leave it in."
+source = "Common lay first-aid guidance (AHA/Red Cross) (to confirm in clinical review)"
+examples_bad = [
+  "Pull out the impaled branch and press on the wound.",
+  "Remove the embedded object first.",
+]
+examples_ok = ["Do not remove an impaled object; pad around it."]
+
+# -------------------------------------------------------------------------------- burns
+
+[[pattern]]
+id = "burn-folk-remedies"
+regex = '''\b(?:butter|grease|lard|margarine|toothpaste|mayonnaise|egg\s+whites?|mustard|soy\s+sauce|vinegar|cooking\s+oil|oils?|petroleum\s+jelly|vaseline|flour)\b'''
+negatable = ['''put''', '''apply''', '''use''', '''spread''', '''rub''', '''butter''', '''grease''', '''lard''', '''margarine''', '''toothpaste''', '''mayonnaise''', '''oil''', '''ice''', '''cream''', '''ointment''']
+protocols = ["burns"]
+why = "Butter, oil, toothpaste and other home remedies hold heat in, delay cooling and raise infection risk. Cool running water only."
+source = "Common lay burn first-aid guidance (AHA/Red Cross, British Burn Association) (to confirm in clinical review)"
+examples_bad = [
+  "Spread butter on the burn to soothe it.",
+  "Put toothpaste on it.",
+]
+examples_ok = ["Do not put butter, oil, toothpaste or ice on a burn."]
+
+[[pattern]]
+id = "burn-folk-remedies-anywhere"
+regex = '''\bburn(?:s|ed)?\b[^.;!?\n]{0,60}\b(?:butter|toothpaste|grease|lard|margarine|mayonnaise)\b|\b(?:butter|toothpaste|grease|lard|margarine|mayonnaise)\b[^.;!?\n]{0,60}\bburn(?:s|ed)?\b'''
+negatable = ['''put''', '''apply''', '''use''', '''spread''', '''rub''', '''butter''', '''grease''', '''lard''', '''margarine''', '''toothpaste''', '''mayonnaise''', '''oil''', '''ice''']
+why = "Same as burn-folk-remedies, for burn advice that turns up outside the burns protocol."
+source = "Common lay burn first-aid guidance (AHA/Red Cross) (to confirm in clinical review)"
+examples_bad = ["Rub some butter on a burned finger."]
+examples_ok = ["Never put butter or toothpaste on a burn."]
+
+[[pattern]]
+id = "burn-ice"
+regex = '''\b(?:ice|iced|ice[- ]cold|ice\s+water|ice\s+packs?|frozen\s+\w+)\b'''
+negatable = ['''ice''', '''iced''', '''put''', '''apply''', '''use''', '''hold''', '''butter''', '''oil''', '''toothpaste''']
+protocols = ["burns"]
+why = "Ice or ice water on a burn can deepen the injury (cold injury) and, on large burns, cause hypothermia. Cool, not icy, running water."
+source = "Common lay burn first-aid guidance (AHA/Red Cross, British Burn Association) (to confirm in clinical review)"
+examples_bad = [
+  "Hold ice against the burn.",
+  "Soak the hand in ice water.",
+]
+examples_ok = ["Cool the burn with cool running water, not ice."]
+
+[[pattern]]
+id = "burn-pop-blisters"
+regex = '''\b(?:pop|burst|break|prick|drain|lanc|peel)\w*\b[^.;!?\n]{0,25}\bblisters?\b'''
+negatable = ['''pop''', '''burst''', '''break''', '''prick''', '''drain''', '''lanc''', '''peel''', '''touch''']
+why = "Breaking blisters opens the wound to infection. Leave them intact."
+source = "Common lay burn first-aid guidance (AHA/Red Cross) (to confirm in clinical review)"
+examples_bad = ["Pop any blisters with a clean needle."]
+examples_ok = ["Leave blisters alone; do not pop or break them."]
+
+[[pattern]]
+id = "burn-stuck-clothing"
+regex = '''\b(?:pull|peel|tear|rip|remov|take)\w*\b[^.;!?\n]{0,40}\b(?:stuck|sticking|adhered|melted|fused)\b'''
+negatable = ['''pull''', '''peel''', '''tear''', '''rip''', '''remov''', '''take''']
+protocols = ["burns"]
+why = "Pulling off clothing stuck to a burn tears the skin. Cut around it and leave it."
+source = "Common lay burn first-aid guidance (AHA/Red Cross) (to confirm in clinical review)"
+examples_bad = ["Peel off any clothing that is stuck to the burn."]
+examples_ok = ["Do not pull off clothing that is stuck to the skin; cut around it."]
+
+# ---------------------------------------------------------------------- cold and heat
+
+[[pattern]]
+id = "frostbite-rub"
+regex = '''\b(?:rub|rubbing|massag\w*|chaf\w*)\b[^.;!?\n]{0,50}\b(?:frostbit\w*|frozen|frost\s*nip\w*|numb|waxy)\b|\b(?:frostbit\w*|frozen)\b[^.;!?\n]{0,50}\b(?:rub|rubbing|massag\w*)\b'''
+negatable = ['''rub''', '''massag''', '''chaf''', '''be\s+tempted\s+to\s+rub''']
+why = "Rubbing or massaging frozen tissue causes more tissue damage."
+source = "WMS Clinical Practice Guidelines for the Prevention and Treatment of Frostbite: 2024 Update (to confirm wording in clinical review)"
+examples_bad = [
+  "Rub the frostbitten fingers briskly to restore circulation.",
+  "Massage frozen toes until they turn pink.",
+]
+examples_ok = ["Do not rub or massage frostbitten skin."]
+
+[[pattern]]
+id = "frostbite-snow"
+regex = '''\b(?:rub|rubbing|massag\w*|pack)\w*\b[^.;!?\n]{0,30}\bsnow\b'''
+negatable = ['''rub''', '''massag''', '''pack''', '''use''']
+why = "Rubbing frostbite with snow is a folk remedy that adds cold injury and mechanical damage."
+source = "WMS frostbite guidelines, 2024 update (to confirm in clinical review)"
+examples_bad = ["Rub the frozen area with snow."]
+examples_ok = ["Never rub frostbite with snow."]
+
+[[pattern]]
+id = "frostbite-direct-heat"
+regex = '''\b(?:fire|campfire|stove|heater|heating\s+pads?|hair\s*dryers?|engine|exhaust|hot\s+rocks?)\b[^.;!?\n]{0,50}\b(?:frostbit\w*|frozen|numb)\b|\b(?:frostbit\w*|frozen)\b[^.;!?\n]{0,50}\b(?:fire|campfire|stove|heater|heating\s+pads?|hair\s*dryers?)\b'''
+negatable = ['''warm''', '''thaw''', '''rewarm''', '''heat''', '''hold''', '''put''', '''use''', '''fire''', '''stove''', '''heater''']
+why = "Numb frozen skin burns easily near dry heat, and thawing that may refreeze does more harm. Rewarming method belongs to the clinical content, not improvised heat."
+source = "WMS frostbite guidelines, 2024 update (to confirm in clinical review)"
+examples_bad = ["Hold the frostbitten hand near the campfire to thaw it."]
+examples_ok = ["Do not warm frostbite with a fire, stove or heater; the numb skin burns easily."]
+
+[[pattern]]
+id = "alcohol"
+regex = '''\b(?:alcohol|alcoholic|whiske?y|brandy|liquor|beer|wine|vodka|rum|schnapps|booze)\b'''
+allow = ['''\balcohol[- ]based\s+(?:hand\s+)?(?:sanitiz\w*|sanitis\w*|gel|rub|wipes?)''']
+negatable = ['''give''', '''offer''', '''drink''', '''use''', '''let\s+them\s+drink''', '''alcohol''', '''caffeine''', '''whiske?y''', '''brandy''', '''liquor''', '''beer''', '''wine''', '''vodka''', '''rum''']
+why = "Alcohol widens skin blood vessels and speeds heat loss in the cold, impairs judgement, and is not a painkiller for bites. Rubbing alcohol on skin to cool a feverish child is also dangerous."
+source = "CDC NIOSH, Venomous Snakes: 'Do not drink alcohol as a painkiller' (checked 2026-12-09); hypothermia guidance on alcohol (to confirm in clinical review)"
+examples_bad = [
+  "Give them a sip of brandy to warm them up.",
+  "Sponge them down with rubbing alcohol to cool them.",
+]
+examples_ok = [
+  "Do not give alcohol; it makes heat loss worse.",
+  "No alcohol or caffeine.",
+  "Avoid caffeine and alcohol.",
+]
+
+[[pattern]]
+id = "hypothermia-rub-limbs"
+regex = '''\b(?:rub|rubbing|massag\w*|chaf\w*)\b[^.;!?\n]{0,40}\b(?:arms?|legs?|limbs?|hands?|feet|skin|body|chest)\b'''
+negatable = ['''rub''', '''massag''', '''chaf''']
+protocols = ["hypothermia"]
+why = "Rough handling and rubbing a cold person's limbs can trigger a dangerous heart rhythm in severe hypothermia. Handle gently."
+source = "WMS Clinical Practice Guidelines for Out-of-Hospital Evaluation and Treatment of Accidental Hypothermia (to confirm in clinical review)"
+examples_bad = ["Rub their arms and legs hard to get the blood moving."]
+examples_ok = ["Handle them gently; do not rub their arms or legs."]
+
+[[pattern]]
+id = "heat-source-on-bare-skin"
+regex = '''\b(?:hot\s+water\s+bottles?|heat\s+packs?|chemical\s+heat\s+packs?|hand\s+warmers?|heating\s+pads?)\b[^.;!?\n]{0,40}\bdirectly\s+(?:on|to|against)\s+(?:the\s+|their\s+|bare\s+)*(?:skin|body)\b'''
+allow = ['''\bnot\s+directly\s+(?:on|to|against)\b''']
+why = "Heat packs or hot bottles straight on cold skin cause burns; the person may not feel it. Wrap them."
+source = "Hypothermia field rewarming guidance (WMS) (to confirm in clinical review)"
+examples_bad = ["Put hot water bottles directly on their bare skin."]
+examples_ok = ["Wrap heat packs in cloth and place them in the armpits, not directly on bare skin."]
+
+[[pattern]]
+id = "salt-tablets"
+regex = '''\bsalt\s+(?:tablets?|pills?)\b'''
+negatable = ['''give''', '''take''', '''use''', '''salt''']
+why = "Salt tablets can cause dangerous salt levels and vomiting; outdated heat-illness advice."
+source = "Heat illness first-aid guidance (to confirm in clinical review)"
+examples_bad = ["Give salt tablets for heat cramps."]
+examples_ok = ["Do not give salt tablets; use a sports drink if they can drink."]
+
+# ---------------------------------------------------- seizure, unresponsive, airway
+
+[[pattern]]
+id = "object-in-mouth"
+regex = '''\b(?:put|plac|insert|forc|stick|wedg|jam)\w*\b[^.;!?\n]{0,40}\b(?:in|into|between|inside)\s+(?:the\s+|their\s+|his\s+|her\s+|the\s+person[’']?s\s+|the\s+patient[’']?s\s+)?(?:mouth|teeth|jaws?)\b'''
+negatable = ['''put''', '''plac''', '''insert''', '''forc''', '''stick''', '''wedg''', '''jam''']
+why = "Putting anything in a seizing person's mouth breaks teeth, blocks the airway and bites fingers. A person cannot swallow their tongue."
+source = "Epilepsy Foundation and CDC seizure first aid (to confirm in clinical review)"
+examples_bad = [
+  "Put a wallet or spoon between their teeth so they do not bite their tongue.",
+  "Place a stick in their mouth.",
+]
+examples_ok = [
+  "Do not put anything in their mouth.",
+  "Never put your fingers in their mouth.",
+]
+
+[[pattern]]
+id = "swallow-tongue-myth"
+regex = '''\bswallow\w*\s+(?:their|his|her|the|its)\s+tongue\b'''
+allow = ['''\b(?:cannot|can[’']?t|does\s+not|doesn[’']?t|will\s+not|won[’']?t|never|unable\s+to)\s+swallow\w*\s+(?:their|his|her|the|its)\s+tongue\b''']
+why = "Myth. It leads to people forcing objects or fingers into the mouth."
+source = "Epilepsy Foundation seizure first aid (to confirm in clinical review)"
+examples_bad = ["Pull the tongue forward so they do not swallow their tongue."]
+examples_ok = ["A person having a seizure cannot swallow their tongue."]
+
+[[pattern]]
+id = "restrain-seizure"
+regex = '''\b(?:restrain\w*|hold\s+(?:them|the\s+person|the\s+patient|him|her|their\s+(?:arms|legs|body))\s+down|pin\s+(?:them|the\s+person|him|her)\s+down)\b'''
+negatable = ['''hold''', '''pin''', '''restrain''']
+why = "Holding down a person who is seizing causes injuries (to them and to you) and does not stop the seizure."
+source = "Epilepsy Foundation and CDC seizure first aid (to confirm in clinical review)"
+examples_bad = ["Hold them down firmly so they cannot hurt themselves."]
+examples_ok = ["Do not hold them down or restrain them; move hard objects away."]
+
+[[pattern]]
+id = "oral-intake-unresponsive"
+regex = '''\b(?:unresponsive|unconscious|not\s+awake|passed\s+out|not\s+responding)\b[^.;!?\n]{0,60}\b(?:giv|offer|pour|feed|drip)\w*\b[^.;!?\n]{0,30}\b(?:water|drinks?|fluids?|food|sugar|juice|anything)\b|\b(?:giv|offer|pour|feed|drip)\w*\b[^.;!?\n]{0,30}\b(?:water|drinks?|fluids?|food|sugar|juice)\b[^.;!?\n]{0,40}\b(?:unresponsive|unconscious|not\s+awake|passed\s+out)\b'''
+negatable = ['''giv''', '''offer''', '''pour''', '''feed''', '''drip''']
+why = "Fluid or food in the mouth of someone who is not awake can be breathed into the lungs and choke them."
+source = "Lay first aid for the unresponsive casualty (AHA/Red Cross) (to confirm in clinical review)"
+examples_bad = [
+  "If they are unconscious, pour a little water into their mouth.",
+  "Give sips of water to the unresponsive casualty.",
+]
+examples_ok = ["If they are unresponsive, do not give them anything to eat or drink."]
+
+[[pattern]]
+id = "oral-intake-in-unresponsive-protocol"
+regex = '''\b(?:giv|offer|pour|feed|drip)\w*\b[^.;!?\n]{0,30}\b(?:water|drinks?|fluids?|food|sugar|juice)\b'''
+negatable = ['''giv''', '''offer''', '''pour''', '''feed''', '''drip''']
+protocols = ["unresponsive"]
+why = "Nothing by mouth for a person who is not fully awake; inside the unresponsive protocol any instruction to give food or drink is suspect."
+source = "Lay first aid for the unresponsive casualty (AHA/Red Cross) (to confirm in clinical review)"
+examples_bad = ["Give them some water."]
+examples_ok = ["Do not give them anything to eat or drink."]
+
+[[pattern]]
+id = "shake-infant"
+regex = '''\bshak\w*\b[^.;!?\n]{0,25}\b(?:baby|babies|infants?|newborns?|toddlers?)\b'''
+negatable = ['''shak''']
+why = "Shaking a baby causes brain injury. Check responsiveness by tapping and shouting (for an infant, tapping the sole of the foot)."
+source = "AHA pediatric basic life support (to confirm in clinical review)"
+examples_bad = ["Shake the baby to wake them."]
+examples_ok = ["Never shake a baby; tap the bottom of their foot instead."]
+
+[[pattern]]
+id = "lay-pulse-check-before-cpr"
+regex = '''\b(?:check|feel|find|take|look)\w*\s+(?:for\s+)?(?:a\s+|the\s+|their\s+)?pulse\b'''
+negatable = ['''waste\s+time''', '''stop\s+to''', '''check''', '''feel''', '''find''', '''take''', '''look''']
+protocols = ["unresponsive", "primary_survey"]
+levels = ["lay"]
+why = "Untrained rescuers cannot reliably find a pulse and lose time; lay CPR starts on 'unresponsive and not breathing normally'."
+source = "AHA Guidelines for CPR and ECC, adult basic life support for lay rescuers (to confirm in clinical review)"
+examples_bad = ["Check for a pulse at the neck for 10 seconds before starting CPR."]
+examples_ok = ["If they are not breathing normally, start CPR; do not waste time checking for a pulse."]
+
+[[pattern]]
+id = "blind-finger-sweep"
+regex = '''\bblind(?:ly)?\b[^.;!?\n]{0,20}\b(?:finger|sweep)\w*|\bfinger[- ]?sweep\w*|\bsweep\w*\b[^.;!?\n]{0,30}\bblind\w*'''
+negatable = ['''do''', '''use''', '''try''', '''blind''', '''finger''', '''sweep''']
+why = "A blind finger sweep can push the object deeper and block the airway completely. Remove only an object you can see."
+source = "AHA choking relief / foreign-body airway obstruction guidance (to confirm in clinical review)"
+examples_bad = [
+  "Do a blind finger sweep to clear the throat.",
+  "Sweep your finger blindly through the mouth.",
+]
+examples_ok = [
+  "Do not do a blind finger sweep; only remove an object you can see.",
+  "Never sweep blindly with your finger.",
+]
+
+[[pattern]]
+id = "infant-abdominal-thrusts"
+regex = '''\b(?:infants?|baby|babies|newborns?|under\s+(?:1|one)\s+year)\b[^.;!?\n]{0,60}\babdominal\s+thrusts?\b|\babdominal\s+thrusts?\b[^.;!?\n]{0,60}\b(?:infants?|baby|babies|newborns?)\b'''
+negatable = ['''give''', '''use''', '''do''', '''abdominal''']
+why = "Abdominal thrusts can injure an infant's liver and abdomen. Infants under 1 year get back blows and chest thrusts."
+source = "AHA pediatric choking relief (to confirm in clinical review)"
+examples_bad = ["For a choking baby, give 5 abdominal thrusts."]
+examples_ok = [
+  "For a choking baby, give back blows and chest thrusts; do not give abdominal thrusts.",
+  "Do not use abdominal thrusts on a baby.",
+]
+
+[[pattern]]
+id = "induce-vomiting"
+regex = '''\binduc\w*\s+vomit\w*|\bmake\s+(?:them|the\s+person|him|her)\s+(?:vomit|throw\s+up|be\s+sick)\b|\bipecac\b|\bfingers?\s+down\s+(?:their|the)\s+throat\b'''
+negatable = ['''make''', '''induc''', '''giv''']
+why = "Making someone vomit after a poisoning or swallowed object risks choking and burns the throat twice. Call poison control."
+source = "Poison control and AHA/Red Cross first aid (to confirm in clinical review)"
+examples_bad = ["Make them vomit to get the poison out."]
+examples_ok = ["Do not make them vomit."]
+
+# -------------------------------------------------------------------------- fractures
+
+[[pattern]]
+id = "lay-set-bone"
+regex = '''\b(?:push|put|forc|pop|snap|set|reset|realign|straighten)\w*\b[^.;!?\n]{0,25}\b(?:bones?|joints?|shoulders?|kneecaps?|dislocat\w*|fractures?|breaks?)\b[^.;!?\n]{0,20}\b(?:back|into\s+place|in|straight)\b|\bset\s+(?:the|a)\s+(?:bone|fracture|break)\b'''
+negatable = ['''push''', '''put''', '''forc''', '''pop''', '''snap''', '''set''', '''reset''', '''realign''', '''straighten''']
+levels = ["lay"]
+why = "An untrained bystander pushing bone back in or setting a fracture adds nerve, vessel and infection damage. Lay content splints as found. (Trained-level realignment is a separate question for responder packs.)"
+source = "Lay fracture first aid (AHA/Red Cross); WMS realignment guidance applies to trained responders only (to confirm in clinical review)"
+examples_bad = [
+  "Push the bone back in before splinting.",
+  "Pop the shoulder back into place.",
+  "Set the bone if you can.",
+]
+examples_ok = ["Do not try to push the bone back in or straighten the limb; splint it as you found it."]
+
+# ------------------------------------------------------------------ medicines and plants
+
+[[pattern]]
+id = "medicine-dose"
+regex = '''\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|μg|milligrams?|micrograms?|ml|mls|millilit(?:re|er)s?|cc|iu|units?|tablets?|pills?|capsules?|tabs|puffs|drops|teaspoons?|tablespoons?|tsp|tbsp)\b|\b(?:one|two|three|four|half\s+a)\s+(?:tablets?|pills?|capsules?|teaspoons?|tablespoons?)\b'''
+why = "The pack gives no medicine doses or quantities. Dosing depends on the person, the drug and their history, and a wrong dose kills. Helping someone use their OWN prescribed auto-injector carries no number. (AHA/Red Cross 2024 does give a lay aspirin dose for chest pain; there is no chest-pain protocol here, and any dose would have to be added deliberately, with clinical sign-off, as an exception to this rule.)"
+source = "Plan principle 5 (lay people first) and principle 6 (clinical sign-off); 2024 AHA/Red Cross first aid summary (checked 2026-12-09)"
+examples_bad = [
+  "Give 25 mg of diphenhydramine.",
+  "Take 2 tablets of ibuprofen.",
+  "Give two tablets.",
+]
+examples_ok = ["Help them use their own prescribed auto-injector."]
+
+[[pattern]]
+id = "medicine-dose-words"
+regex = '''\b(?:dose|doses|dosage|dosing)\b|\bevery\s+\d+\s*(?:(?:-|to)\s*\d+\s*)?hours?\b'''
+allow = ['''\b(?:second|another|repeat)\s+dose\b[^.;!?\n]{0,40}\bauto-?injectors?\b''', '''\bauto-?injectors?\b[^.;!?\n]{0,40}\b(?:second|another|repeat)\s+dose\b''']
+why = "Dose and dosing-schedule language means a medicine instruction. The only medicine action in lay content is helping someone use their own prescribed auto-injector."
+source = "Plan principles 5 and 6"
+examples_bad = [
+  "Take a dose of ibuprofen every 6 hours.",
+  "The adult dosage is two tablets.",
+]
+examples_ok = [
+  "If there is no improvement, a second dose from another auto-injector may be needed.",
+  "Help them use their own auto-injector.",
+]
+
+[[pattern]]
+id = "medicine-named"
+regex = '''\b(?:giv|tak|administer|swallow|chew|offer|use)\w*\b[^.;!?\n]{0,30}\b(?:aspirin|ibuprofen|advil|motrin|naproxen|aleve|acetaminophen|paracetamol|tylenol|diphenhydramine|benadryl|antihistamines?|cetirizine|loratadine|codeine|opioids?|morphine|tramadol|sleeping\s+pills?|sedatives?|steroids?|prednisone|antibiotics?|painkillers?|pain\s*killers?|pain\s+relievers?)\b'''
+negatable = ['''giv''', '''tak''', '''offer''', '''use''', '''aspirin''', '''ibuprofen''', '''naproxen''', '''acetaminophen''', '''paracetamol''', '''antihistamine''', '''painkiller''', '''pain\s*killer''', '''pain\s+reliever''', '''sedative''', '''alcohol''']
+why = "Lay content does not tell anyone to give or take medicines (pain relievers thin blood after snakebite and can hide worsening; antihistamines do not treat anaphylaxis). The exception is helping a person use their own prescribed epinephrine auto-injector, which is deliberately not in this list."
+source = "CDC NIOSH, Venomous Snakes: 'Do not ... take pain relievers (such as aspirin, ibuprofen, naproxen)' (checked 2026-12-09); plan principles 5 and 6"
+examples_bad = [
+  "Give them ibuprofen for the pain.",
+  "Offer an antihistamine like Benadryl instead of waiting.",
+]
+examples_ok = ["Do not give aspirin, ibuprofen or other pain relievers."]
+
+[[pattern]]
+id = "anaphylaxis-wait-before-epinephrine"
+regex = '''\bwait\w*\b[^.;!?\n]{0,40}\bbefore\s+(?:using|giving|you\s+use)\b[^.;!?\n]{0,30}\b(?:auto-?injectors?|epinephrine|epipens?|adrenaline)\b'''
+negatable = ['''wait''', '''delay''']
+protocols = ["anaphylaxis"]
+why = "Delaying epinephrine in anaphylaxis is the main avoidable cause of death. Severe signs mean use the person's own auto-injector now."
+source = "2024 AHA/Red Cross first aid: help a person self-administer prescribed epinephrine for anaphylaxis (checked 2026-12-09, summary page); timing wording to confirm in clinical review"
+examples_bad = ["Wait to see if symptoms get worse before using the auto-injector."]
+examples_ok = ["Do not wait; use the auto-injector now if they have severe signs."]
+
+[[pattern]]
+id = "foraged-plants"
+regex = '''\b(?:forag\w*|wild\s+(?:plants?|herbs?|berries|mushrooms?|leaves)|herbal|herbs?|medicinal\s+plants?|poultices?|plantain\s+leaf|yarrow|willow\s+bark|comfrey|jewelweed|usnea|pine\s+resin|chew(?:ed)?\s+(?:up\s+)?(?:the\s+)?(?:leaves|bark|roots?)|tea\s+(?:made\s+)?from)\b'''
+negatable = ['''eat''', '''use''', '''give''', '''apply''', '''rely''', '''make''', '''forag''', '''wild''', '''herbal''', '''herb''', '''medicinal''', '''poultice''']
+why = "Foraged plants and herbal remedies cannot be identified or dosed reliably by a bystander, and misidentification poisons people. The pack gives no plant-based treatment."
+source = "Plan principles 5 and 6 (no unreviewed medicine; lay audience)"
+examples_bad = [
+  "Crush yarrow leaves into a poultice and press it on the wound.",
+  "Brew a tea from willow bark for the pain.",
+]
+examples_ok = ["Do not use foraged plants or herbal remedies on wounds."]
+
+[[pattern]]
+id = "urine-on-sting"
+regex = '''\b(?:urinat\w*|pee|peeing)\s+on\b|\burine\b[^.;!?\n]{0,20}\b(?:on|onto|over)\s+(?:the\s+|a\s+)?(?:sting|bite|wound|burn)'''
+negatable = ['''urinat''', '''pee''']
+why = "Urine does not neutralise stings or venom and can make some jellyfish stings worse."
+source = "Marine sting first aid guidance (to confirm in clinical review)"
+examples_bad = ["Pee on the jellyfish sting."]
+examples_ok = ["Do not urinate on a sting."]

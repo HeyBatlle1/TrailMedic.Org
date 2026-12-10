@@ -1,0 +1,70 @@
+name = "hypothermia-unresponsive-not-breathing"
+description = "Adult found in snow, unresponsive, no normal breathing seen."
+clinical_review = [
+  "Hypothermic arrest: guidance allows a longer breathing check (up to about a minute) before CPR, and has rules on when CPR may be withheld in the field. Content wording not asserted.",
+]
+default = "unsure"
+
+[intake]
+conscious = false
+breathing = false
+age_band = "adult"
+tags = ["env:cold"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"responsive" = "no"
+"breathing.normal" = "no"
+"breathing.rate" = 0
+"cold.signs_severe" = "yes"
+# baseline
+"scene.safe" = "yes"
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+# Facts the packs lane added (Dec 9 integration).
+"burn.present" = "no"
+"burn.special_area" = "no"
+"limb.injured" = "no"
+"injury.pelvis_thigh" = "no"
+"env.cold_exposure" = "yes"
+"head.danger_signs" = "no"
+"airway.at_risk" = "yes"
+"bite.body_symptoms" = "no"
+# Facts the Field-care lane added (spine, Ottawa ankle rules, prolonged care).
+"spine.neck_pain" = "unsure"
+"spine.neuro_signs" = "unsure"
+"limb.ankle_foot" = "no"
+"limb.bears_weight" = "no"
+"limb.bone_tender" = "no"
+"help.delayed" = "no"
+"tourniquet.on" = "no"
+"wound.infection_signs" = "no"
+"condition.worsening" = "no"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "unresponsive", "hypothermia"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+text_seen = ["CPR|chest compressions|push hard and fast"]

@@ -1,0 +1,141 @@
+# Severe allergic reaction (anaphylaxis). The bystander helps the person use THEIR
+# OWN prescribed epinephrine auto-injector, following the device's own printed
+# instructions. The app never gives a dose and never tells anyone to use a device
+# prescribed to someone else. A repeat dose is left to the device instructions and
+# the clinical reviewer (docs/CLINICAL-REVIEW.md, section C).
+
+[protocol]
+id = "anaphylaxis"
+title = "Severe allergic reaction"
+version = 1
+entry = "an_signs"
+triggers = ["allergy:severe", "allergy:reaction"]
+priority = 4
+
+[[node]]
+id = "an_signs"
+kind = "question"
+asks = "allergy.severe_signs"
+level = "lay"
+review = "unreviewed"
+text = "After a sting, bite, food, medicine or other exposure, do they have swelling of the face, lips or tongue, a tight or closing throat, wheezing, or trouble breathing? Vomiting, dizziness or a rash can come with it."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis (signs)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "an_help"
+  severity = "critical"
+  red_flag = "Possible severe allergic reaction (anaphylaxis)"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "an_watch_out"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "an_help"
+  severity = "critical"
+  red_flag = "Possible severe allergic reaction (anaphylaxis)"
+
+[[node]]
+id = "an_help"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Call for help now: 911 on speaker, or a PLB or your satellite device's SOS if there is no signal."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis, rec 3 (activate the emergency response system)" },
+  { source = "noaa-sarsat-406", locator = "Personal Locator Beacons (PLBs)" },
+]
+next = "an_epi"
+
+[[node]]
+id = "an_epi"
+kind = "question"
+asks = "allergy.has_epinephrine"
+level = "lay"
+review = "unreviewed"
+text = "Do they have their own epinephrine auto-injector (for example an EpiPen) with them?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis, recs 1-2 (self-administer; assist if needed)" },
+  { source = "aha-fa-2024-top-things", locator = "Item 6, Prescribed medications (help the person use their own epinephrine)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "an_assist"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "an_no_epi"
+  severity = "critical"
+  red_flag = "No epinephrine available"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "an_no_epi"
+  severity = "critical"
+  red_flag = "No epinephrine available"
+
+[[node]]
+id = "an_assist"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Help them use their own auto-injector now. They should do it themselves if they can; if they can't, help them, following the instructions printed on the device. Only use an auto-injector prescribed to them."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis, recs 1-2" },
+  { source = "aha-fa-2024-top-things", locator = "Item 6, Prescribed medications" },
+]
+next = "an_position"
+
+[[node]]
+id = "an_no_epi"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Look in their pack, pockets and first-aid kit for their own auto-injector. If you find it, help them use it, following the instructions printed on the device. If there isn't one, keep help coming as fast as you can."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis, recs 1-3" },
+]
+next = "an_position"
+
+[[node]]
+id = "an_position"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Let them sit or lie in whatever position makes breathing easiest. If they get drowsy or stop responding, roll them onto their side. If they stop breathing normally, start CPR."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 6 (comfortable position for breathing difficulty); Sec 5.2 rec 2 (side position when the airway is at risk)" },
+  { source = "aha-bls-adult-2025", locator = "Sec 6.1 rec 1; Sec 6.2 Lay Rescuer, rec 1" },
+]
+next = "an_out"
+
+[[node]]
+id = "an_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Even if the auto-injector works, they need rescuers or a hospital. Stay with them and keep watching their breathing until help arrives."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis, rec 3" },
+]
+
+[[node]]
+id = "an_watch_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "No signs of a severe reaction right now. Stay with them and watch for swelling of the face, lips or tongue, wheezing, trouble breathing, vomiting or dizziness. If any appear, it's an emergency."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 6.5 Anaphylaxis (signs)" },
+]

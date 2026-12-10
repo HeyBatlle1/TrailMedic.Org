@@ -1,0 +1,256 @@
+# Patient facts that question and measure nodes ask about (`asks = "<key>"`).
+#
+# kind = "bool"   answers are yes | no | unsure
+# kind = "enum"   answers are the listed values plus unsure
+# kind = "number" a measure; `unit` names the unit
+#
+# The first block is the fixed starting vocabulary from docs/REBUILD-PLAN.md.
+# The second block lists facts the Packs lane added; each says why.
+
+[[fact]]
+key = "scene.safe"
+kind = "bool"
+text = "It is safe for the helper to reach and stay with the person"
+
+[[fact]]
+key = "responsive"
+kind = "bool"
+text = "Responds to voice or touch"
+
+[[fact]]
+key = "breathing.normal"
+kind = "bool"
+text = "Breathing normally (not gasping, not struggling)"
+
+[[fact]]
+key = "breathing.rate"
+kind = "number"
+unit = "breaths_per_min"
+text = "Breaths per minute"
+
+[[fact]]
+key = "airway.choking"
+kind = "bool"
+text = "Can't speak, cough or breathe; may hold hands at throat"
+
+[[fact]]
+key = "bleeding.severe"
+kind = "bool"
+text = "Blood spurting, pouring, or soaking through clothing quickly"
+
+[[fact]]
+key = "bleeding.location"
+kind = "enum"
+values = ["limb", "junctional", "torso", "head_neck"]
+text = "Where the worst bleeding is: arm or leg; groin, armpit or where a limb meets the body; chest, belly or back; head or neck"
+
+[[fact]]
+key = "bleeding.controlled"
+kind = "bool"
+text = "Bleeding has stopped or nearly stopped after firm direct pressure"
+
+[[fact]]
+key = "shock.signs"
+kind = "bool"
+text = "Pale, cold or clammy skin, fast weak pulse, confused or very drowsy"
+
+[[fact]]
+key = "mental.altered"
+kind = "bool"
+text = "Confused, drowsy, or not acting normally"
+
+[[fact]]
+key = "head.injury"
+kind = "bool"
+text = "Blow to the head"
+
+[[fact]]
+key = "spine.mechanism"
+kind = "bool"
+text = "Fall from above standing height, high-speed impact, or diving injury"
+
+[[fact]]
+key = "fracture.deformity"
+kind = "bool"
+text = "The injured part is bent, crooked or out of shape"
+
+[[fact]]
+key = "fracture.open"
+kind = "bool"
+text = "Bone through the skin, or a wound over the suspected break"
+
+[[fact]]
+key = "limb.circulation_ok"
+kind = "bool"
+text = "Below the injury: warm, normal color, can feel touch"
+
+[[fact]]
+key = "burn.large"
+kind = "bool"
+text = "Burn larger than ten of the person's palms, or goes all the way around an arm, leg or the chest"
+
+[[fact]]
+key = "burn.face_airway"
+kind = "bool"
+text = "Burn on the face or neck, singed nose hair, hoarse voice, or breathed in smoke or hot air"
+
+[[fact]]
+key = "cold.shivering"
+kind = "bool"
+text = "Shivering"
+
+[[fact]]
+key = "cold.signs_severe"
+kind = "bool"
+text = "Shivering has stopped while still cold, or confused, stumbling, very drowsy"
+
+[[fact]]
+key = "heat.signs"
+kind = "bool"
+text = "In the heat: hot skin, heavy sweating or none, cramps, headache, dizziness, nausea"
+
+[[fact]]
+key = "heat.mental_altered"
+kind = "bool"
+text = "In the heat: confused, slurred speech, collapsed, or had a seizure"
+
+[[fact]]
+key = "bite.snake"
+kind = "bool"
+text = "Bitten by a snake, or might have been"
+
+[[fact]]
+key = "bite.swelling_spreading"
+kind = "bool"
+text = "Swelling or bruising spreading from the bite"
+
+[[fact]]
+key = "allergy.severe_signs"
+kind = "bool"
+text = "After a sting, food, medicine or other exposure: swelling of face, lips or tongue, wheeze, or trouble breathing"
+
+[[fact]]
+key = "allergy.has_epinephrine"
+kind = "bool"
+text = "The person's own prescribed epinephrine auto-injector is here"
+
+[[fact]]
+key = "age_band"
+kind = "enum"
+values = ["infant", "child", "adult", "older_adult"]
+text = "Age group: baby under 1 year, child, adult, older adult"
+
+# ---------------------------------------------------------------------------
+# Added by the Packs lane
+# ---------------------------------------------------------------------------
+
+# Primary-survey screen for the burns protocol (the plan's burn facts are about size
+# and location, not whether there is a burn at all).
+[[fact]]
+key = "burn.present"
+kind = "bool"
+text = "Has a burn from fire, hot liquid or surface, electricity or chemicals"
+
+# Burns that need prompt professional care even when not large (Red Cross / AHA-ARC
+# highlights criteria).
+[[fact]]
+key = "burn.special_area"
+kind = "bool"
+text = "Burn on hands, feet, groin or a joint, larger than the person's palm, or deep (white, brown, black, leathery, or painless)"
+
+# Primary-survey screen for the fracture protocol: treat any bone or joint injury as a
+# possible break, deformed or not.
+[[fact]]
+key = "limb.injured"
+kind = "bool"
+text = "Injured arm, leg, hip or shoulder: pain, swelling, can't use it, or looks out of shape"
+
+# Red Cross: a pelvis or upper-leg injury is a call-for-help injury on its own.
+[[fact]]
+key = "injury.pelvis_thigh"
+kind = "bool"
+text = "The injury is to the hip, pelvis or thigh"
+
+# CDC danger signs after a head injury.
+[[fact]]
+key = "head.danger_signs"
+kind = "bool"
+text = "After a blow to the head: worsening headache, weakness or numbness, repeated vomiting, slurred speech, one pupil bigger than the other, confusion, very drowsy or hard to wake, seizure"
+
+# Primary-survey screen for the hypothermia protocol (cold.shivering alone misses
+# people who are cold but not shivering).
+[[fact]]
+key = "env.cold_exposure"
+kind = "bool"
+text = "Has been cold, wet or in wind and feels cold, or is shivering"
+
+# AHA-ARC 2024 sec 5.2: the side position is for shock with an airway risk or when the
+# person can't be watched all the time.
+[[fact]]
+key = "airway.at_risk"
+kind = "bool"
+text = "Drowsy, vomiting, or you will have to leave them alone"
+
+# NIOSH snakebite symptoms beyond the bite site.
+[[fact]]
+key = "bite.body_symptoms"
+kind = "bool"
+text = "After a snakebite: vomiting, trouble breathing or seeing, numbness or tingling in face or limbs, muscle twitching, metallic or rubbery taste, fainting"
+
+# ---------------------------------------------------------------------------
+# Added by the Field-care lane (2026-12-09)
+# ---------------------------------------------------------------------------
+
+# Spine (head_spine). WMS 2013 algorithm and the NEXUS / Canadian C-spine criteria it
+# cites: any neurologic deficit means protect the spine; spine pain is the other
+# lay-observable criterion. Asked so a spine injury is caught even without a big fall.
+[[fact]]
+key = "spine.neck_pain"
+kind = "bool"
+text = "Pain in the neck or down the middle of the back since the injury"
+
+[[fact]]
+key = "spine.neuro_signs"
+kind = "bool"
+text = "Since the injury: numbness, tingling, weakness, or can't move an arm or leg"
+
+# Ottawa ankle and foot rules (AAFP 2012, 2004). Three facts, because the rule needs
+# all of them: the injury is an ankle or foot, weight bearing for four steps, and no
+# bone tenderness at the four rule points.
+[[fact]]
+key = "limb.ankle_foot"
+kind = "bool"
+text = "The injury is only to an ankle or foot"
+
+[[fact]]
+key = "limb.bears_weight"
+kind = "bool"
+text = "Could take four steps on it without help right after the injury and can now (limping is fine)"
+
+[[fact]]
+key = "limb.bone_tender"
+kind = "bool"
+text = "Sharp pain when pressing the Ottawa points: back edge or tip of either ankle knob, the base of the fifth metatarsal (outer foot), or the navicular (inner foot)"
+
+# Prolonged / no-evacuation care (field_care). help.delayed is the primary-survey
+# screen that adds env:no_evac. The Joint Trauma System calls care past the first
+# hour prolonged care.
+[[fact]]
+key = "help.delayed"
+kind = "bool"
+text = "Help is likely more than about an hour away, or may not come"
+
+[[fact]]
+key = "tourniquet.on"
+kind = "bool"
+text = "A tourniquet is on the person"
+
+[[fact]]
+key = "wound.infection_signs"
+kind = "bool"
+text = "A wound's skin is changing color or redder, has pus or cloudy fluid, more pain, a bad smell, or the person has a fever"
+
+[[fact]]
+key = "condition.worsening"
+kind = "bool"
+text = "Worse than at the last check: breathing, pulse, alertness, skin, bleeding or pain"

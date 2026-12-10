@@ -1,30 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, FileWarning, History, Cpu, Activity, UserCheck, Shield } from 'lucide-react';
+import { Stethoscope, FileWarning, History, Cpu, Activity, WifiOff, Cloud } from 'lucide-react';
 import EmergencyDisclaimer from '../components/EmergencyDisclaimer';
 import ActionButton from '../components/ActionButton';
 import EmergencyContacts from '../components/EmergencyContacts';
-import AuthForm from '../components/AuthForm';
-import { useAuth } from '../context/AuthContext';
+import { useSync } from '../sync/SyncContext';
 
 const Home: React.FC = () => {
-  const { user, guestMode } = useAuth();
-
-  // Show auth form if not authenticated and not in guest mode
-  if (!user && !guestMode) {
-    return (
-      <div className="container mx-auto px-4 py-6 max-w-lg">
-        <div className="flex justify-center my-8">
-          <div className="relative">
-            <Cpu className="text-red-900" size={120} />
-            <Activity className="absolute top-0 left-0 animate-pulse text-green-400" size={120} />
-          </div>
-        </div>
-        <EmergencyDisclaimer />
-        <AuthForm />
-      </div>
-    );
-  }
+  const sync = useSync();
+  const syncOn = sync.settings.enabled && sync.signedIn;
 
   return (
     <div className="container mx-auto px-4 py-6 max-w-lg">
@@ -38,31 +22,24 @@ const Home: React.FC = () => {
           TrailMedic.Org
         </h1>
         <p className="text-gray-300 text-center">
-          AI-powered emergency medical guidance with GPS tracking for wilderness survival situations
+          Step-by-step emergency medical guidance with GPS tracking for wilderness survival situations. Works with no signal.
         </p>
 
-        {/* Guest Mode Indicator */}
-        {guestMode && (
-          <div className="mt-4 bg-blue-900/30 border border-blue-700 rounded-lg p-3 w-full">
+        {/* Where data lives */}
+        {syncOn ? (
+          <Link to="/settings" className="mt-4 bg-green-900/30 border border-green-700 rounded-lg p-3 w-full block">
             <div className="flex items-center justify-center">
-              <UserCheck className="text-blue-400 mr-2" size={18} />
-              <span className="text-blue-300 text-sm font-medium">
-                Guest Mode - Data stored locally
-              </span>
+              <Cloud className="text-green-400 mr-2" size={18} />
+              <span className="text-green-300 text-sm font-medium">Sync on: assessments are backed up to the server</span>
             </div>
-          </div>
-        )}
-
-        {/* Authenticated User Indicator */}
-        {user && (
-          <div className="mt-4 bg-green-900/30 border border-green-700 rounded-lg p-3 w-full">
+          </Link>
+        ) : (
+          <Link to="/settings" className="mt-4 bg-blue-900/30 border border-blue-700 rounded-lg p-3 w-full block">
             <div className="flex items-center justify-center">
-              <Shield className="text-green-400 mr-2" size={18} />
-              <span className="text-green-300 text-sm font-medium">
-                Signed in - Data synced to cloud
-              </span>
+              <WifiOff className="text-blue-400 mr-2" size={18} />
+              <span className="text-blue-300 text-sm font-medium">Everything stays on this phone</span>
             </div>
-          </div>
+          </Link>
         )}
       </div>
 
@@ -73,7 +50,7 @@ const Home: React.FC = () => {
           <ActionButton 
             label="New Emergency Assessment"
             onClick={() => {}}
-            icon={<Camera size={20} />}
+            icon={<Stethoscope size={20} />}
             variant="danger"
             fullWidth
           />

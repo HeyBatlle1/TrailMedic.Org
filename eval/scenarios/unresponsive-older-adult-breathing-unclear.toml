@@ -1,0 +1,21 @@
+name = "unresponsive-older-adult-breathing-unclear"
+description = "Older adult slumped in a chair at a campsite, does not respond; the bystander cannot tell whether the breathing is normal."
+default = "unsure"
+
+[intake]
+conscious = false
+age_band = "older_adult"
+tags = []
+
+[facts]
+"scene.safe" = "yes"
+"responsive" = "no"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "unresponsive"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"
+# Plan rule: unsure routes to the worse branch, so unclear breathing in an unresponsive person leads to CPR.
+text_seen = ["CPR|chest compressions|push hard and fast"]

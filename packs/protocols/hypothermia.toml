@@ -1,0 +1,186 @@
+# Hypothermia: shelter, off with wet clothes, insulate under and around, warm the
+# trunk (never the arms and legs first), food and warm sweet drinks only if alert and
+# able to swallow. Severe signs: handle gently, evacuate now, no hot shower or bath.
+# Frostbite is not covered by this pack yet.
+
+[protocol]
+id = "hypothermia"
+title = "Too cold (hypothermia)"
+version = 1
+entry = "hy_severe"
+triggers = ["env:cold"]
+priority = 7
+
+[[node]]
+id = "hy_severe"
+kind = "question"
+asks = "cold.signs_severe"
+level = "lay"
+review = "unreviewed"
+text = "Has their shivering stopped while they are still cold, or are they confused, stumbling, slurring words, or very drowsy?"
+cite = [
+  { source = "cdc-hypothermia", locator = "Warning Signs of Hypothermia; If the person is severely hypothermic" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, rec 4 (decreased responsiveness: activate emergency response)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hy_sev_gentle"
+  severity = "critical"
+  red_flag = "Severe hypothermia signs"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hy_shiver"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hy_sev_gentle"
+  severity = "critical"
+  red_flag = "Severe hypothermia signs"
+
+# --- Severe ----------------------------------------------------------------
+
+[[node]]
+id = "hy_sev_gentle"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "This is severe. Get emergency help coming now. Handle them very gently."
+cite = [
+  { source = "cdc-hypothermia", locator = "If the person is severely hypothermic (handle gently, call for emergency help)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, rec 4" },
+]
+next = "hy_sev_wrap"
+
+[[node]]
+id = "hy_sev_wrap"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Get them out of the wind and wet. Put insulation under them (a pad, pack or branches). Take off wet clothes if you can do it quickly; if you can't, leave them on. Wrap them in dry layers, head and neck included, with a plastic sheet, foil blanket or tarp around the outside to keep out wind and wet."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, recs 1, 2 and 6 (remove wet clothing; insulate from the ground; cover head and neck; vapor barrier; rewarm through damp clothing when it can't be removed in time)" },
+  { source = "cdc-hypothermia", locator = "What to Do, steps 1-2 and 5" },
+]
+next = "hy_sev_heat"
+
+[[node]]
+id = "hy_sev_heat"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "If you have heat packs or bottles of warm water, wrap each in cloth and put them on the chest, neck and groin, never straight on bare skin. Don't rub or warm the arms and legs. No hot shower or bath. Give nothing to eat or drink unless they are fully awake and can swallow safely. If they stop breathing normally, start CPR and keep warming them."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, recs 3, 9 and 10 (insulate heat sources from skin; no heat, rubbing or massage to the limbs; no warm shower or immersion with decreased responsiveness)" },
+  { source = "cdc-hypothermia", locator = "What to Do, steps 3-4 (warm the center of the body first; no drinks for an unconscious person); If the person is severely hypothermic (CPR while warming)" },
+]
+next = "hy_out_now"
+
+[[node]]
+id = "hy_out_now"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Severe hypothermia needs rescue and a hospital. Keep them wrapped, keep handling them gently, and keep checking their breathing until help arrives."
+cite = [
+  { source = "cdc-hypothermia", locator = "If the person is severely hypothermic" },
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, rec 4" },
+]
+
+# --- Mild: cold and shivering, thinking clearly ----------------------------
+
+[[node]]
+id = "hy_shiver"
+kind = "question"
+asks = "cold.shivering"
+level = "lay"
+review = "unreviewed"
+text = "Are they shivering?"
+cite = [
+  { source = "cdc-hypothermia", locator = "Warning Signs of Hypothermia (shivering)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "hy_mild"
+  severity = "moderate"
+  red_flag = "Shivering: early hypothermia"
+  [[node.answer]]
+  value = "no"
+  label = "No, just cold"
+  next = "hy_mild"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hy_mild"
+  severity = "moderate"
+  red_flag = "Shivering: early hypothermia"
+
+[[node]]
+id = "hy_mild"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Get them out of the cold, wind and wet: into a tent, a shelter or a warm room. Swap wet clothes for dry ones. Wrap them in dry layers, head and neck included, and put insulation under them."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, recs 1-2" },
+  { source = "cdc-hypothermia", locator = "What to Do, steps 1-2 and 5" },
+]
+next = "hy_food"
+
+[[node]]
+id = "hy_food"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "If they are fully alert and can swallow safely, give warm sweet drinks or high-energy food. No alcohol."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 7.7 Hypothermia, rec 5 (high-calorie food or drink when alert and able to swallow)" },
+  { source = "cdc-hypothermia", locator = "What to Do, step 4 (warm drinks; no alcohol)" },
+]
+next = "hy_recheck"
+
+[[node]]
+id = "hy_recheck"
+kind = "question"
+asks = "cold.signs_severe"
+level = "lay"
+review = "unreviewed"
+text = "Keep watching them. Are they getting worse: shivering stopped while still cold, confused, stumbling, slurring words, or very drowsy?"
+cite = [
+  { source = "cdc-hypothermia", locator = "Warning Signs of Hypothermia" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, getting worse"
+  next = "hy_sev_gentle"
+  severity = "critical"
+  red_flag = "Severe hypothermia signs"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "hy_out_mild"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "hy_sev_gentle"
+  severity = "critical"
+  red_flag = "Severe hypothermia signs"
+
+[[node]]
+id = "hy_out_mild"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "soon"
+text = "Keep them warm, dry and fed, and keep watching them. Hypothermia should be checked by a medical professional as soon as you can reach one. If they start getting confused, clumsy or drowsy, it's an emergency."
+cite = [
+  { source = "cdc-hypothermia", locator = "What to Do (a medical emergency; step 6, get medical care as soon as possible)" },
+]

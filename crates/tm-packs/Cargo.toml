@@ -1,0 +1,44 @@
+[package]
+name = "tm-packs"
+version = "0.1.0"
+description = "TrailMedic pack format: TOML source -> canonical JSON, validation, Ed25519 sign/verify, CLI tm-pack"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["cli"]
+# The `tm-pack` binary and key generation. Off for the WASM build, which only verifies.
+cli = ["source", "dep:clap", "dep:getrandom", "ed25519-dalek/fast"]
+# Reading pack source TOML from a directory. Off for the WASM build, which only loads
+# compiled packs.
+source = ["dep:toml", "dep:serde_path_to_error"]
+# Lets a loader accept a pack with no valid signature. Tests and local experiments only;
+# never enable it in a build that ships.
+dev-unsigned = []
+
+[[bin]]
+name = "tm-pack"
+path = "src/bin/tm-pack.rs"
+required-features = ["cli"]
+
+[dependencies]
+tm-engine = { path = "../tm-engine" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+toml = { version = "1", optional = true }
+serde_path_to_error = { version = "0.1", optional = true }
+sha2 = "0.11"
+hex = "0.4"
+ed25519-dalek = { version = "3", default-features = false, features = ["zeroize"] }
+clap = { version = "4", features = ["derive"], optional = true }
+getrandom = { version = "0.4", optional = true }
+
+[dev-dependencies]
+proptest = "1"
+tempfile = "3"
+sha2 = "0.11"
+hex = "0.4"
+ed25519-dalek = "3"

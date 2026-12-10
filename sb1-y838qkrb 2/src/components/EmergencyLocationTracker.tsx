@@ -1,13 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Copy, Share2, Wifi, WifiOff, Navigation, Target } from 'lucide-react';
 import ActionButton from './ActionButton';
-
-interface LocationData {
-  latitude: number;
-  longitude: number;
-  accuracy: number;
-  timestamp: number;
-}
+import type { LocationData } from '../types';
 
 interface EmergencyLocationTrackerProps {
   onLocationUpdate?: (location: LocationData) => void;
@@ -23,12 +17,11 @@ const EmergencyLocationTracker: React.FC<EmergencyLocationTrackerProps> = ({
   const [isTracking, setIsTracking] = useState(false);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [error, setError] = useState<string | null>(null);
-  const [map, setMap] = useState<google.maps.Map | null>(null);
-  const [marker, setMarker] = useState<google.maps.Marker | null>(null);
   const [watchId, setWatchId] = useState<number | null>(null);
-  const [mapsLoaded, setMapsLoaded] = useState(false);
-  
-  const mapRef = useRef<HTMLDivElement>(null);
+  // Refs so the geolocation callbacks (registered once) see the latest values.
+  const watchRef = useRef<number | null>(null);
+  const onUpdateRef = useRef(onLocationUpdate);
+  onUpdateRef.current = onLocationUpdate;
 
   // Monitor online status
   useEffect(() => {
@@ -51,99 +44,12 @@ const EmergencyLocationTracker: React.FC<EmergencyLocationTrackerProps> = ({
       try {
         const location = JSON.parse(cached);
         setLastKnownLocation(location);
-        if (!currentLocation) {
-          setCurrentLocation(location);
-        }
+        setCurrentLocation((cur) => cur ?? location);
       } catch (e) {
         console.error('Error loading cached location:', e);
       }
     }
   }, []);
-
-  // Load Google Maps API dynamically
-  useEffect(() => {
-    const loadGoogleMaps = async () => {
-      try {
-        // Check if Google Maps is already loaded
-        if (window.google && window.google.maps) {
-          setMapsLoaded(true);
-          return;
-        }
-
-        // Create script element
-        const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyBtGwBiJIxmpE2FgDJo1sIc_58zVy1W4No&libraries=places&loading=async`;
-        script.async = true;
-        script.defer = true;
-        
-        script.onload = () => {
-          setMapsLoaded(true);
-        };
-        
-        script.onerror = () => {
-          console.error('Failed to load Google Maps API');
-          setError('Failed to load map. GPS coordinates will still be available.');
-        };
-
-        document.head.appendChild(script);
-      } catch (err) {
-        console.error('Error loading Google Maps:', err);
-        setError('Failed to load map. GPS coordinates will still be available.');
-      }
-    };
-
-    loadGoogleMaps();
-  }, []);
-
-  // Initialize map when Google Maps is loaded and we have a location
-  useEffect(() => {
-    if (mapsLoaded && mapRef.current && !map && (currentLocation || lastKnownLocation)) {
-      try {
-        const initialLocation = currentLocation || lastKnownLocation || {
-          latitude: 40.7128,
-          longitude: -74.0060,
-          accuracy: 0,
-          timestamp: Date.now()
-        };
-
-        const mapInstance = new google.maps.Map(mapRef.current, {
-          center: { lat: initialLocation.latitude, lng: initialLocation.longitude },
-          zoom: 15,
-          mapTypeId: google.maps.MapTypeId.HYBRID,
-          disableDefaultUI: true,
-          zoomControl: true,
-          styles: [
-            {
-              featureType: 'poi',
-              elementType: 'labels',
-              stylers: [{ visibility: 'off' }]
-            }
-          ]
-        });
-
-        // Create emergency marker
-        const markerInstance = new google.maps.Marker({
-          position: { lat: initialLocation.latitude, lng: initialLocation.longitude },
-          map: mapInstance,
-          title: 'Emergency Location',
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 12,
-            fillColor: '#dc2626',
-            fillOpacity: 1,
-            strokeColor: '#ffffff',
-            strokeWeight: 3
-          }
-        });
-
-        setMap(mapInstance);
-        setMarker(markerInstance);
-      } catch (err) {
-        console.error('Error initializing map:', err);
-        setError('Failed to initialize map. GPS coordinates will still be available.');
-      }
-    }
-  }, [mapsLoaded, mapRef.current, currentLocation, lastKnownLocation, map]);
 
   // Auto-tracking effect
   useEffect(() => {
@@ -152,10 +58,12 @@ const EmergencyLocationTracker: React.FC<EmergencyLocationTrackerProps> = ({
     }
     
     return () => {
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
+      if (watchRef.current !== null) {
+        navigator.geolocation.clearWatch(watchRef.current);
+        watchRef.current = null;
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoTrack]);
 
   const updateLocation = (position: GeolocationPosition) => {
@@ -173,17 +81,8 @@ const EmergencyLocationTracker: React.FC<EmergencyLocationTrackerProps> = ({
     // Cache location
     localStorage.setItem('lastEmergencyLocation', JSON.stringify(locationData));
 
-    // Update map
-    if (map && marker) {
-      const newPosition = { lat: locationData.latitude, lng: locationData.longitude };
-      marker.setPosition(newPosition);
-      map.setCenter(newPosition);
-    }
-
     // Notify parent component
-    if (onLocationUpdate) {
-      onLocationUpdate(locationData);
-    }
+    onUpdateRef.current?.(locationData);
   };
 
   const handleLocationError = (error: GeolocationPositionError) => {
@@ -228,12 +127,14 @@ const EmergencyLocationTracker: React.FC<EmergencyLocationTrackerProps> = ({
       maximumAge: 30000
     });
 
+    watchRef.current = id;
     setWatchId(id);
   };
 
   const stopTracking = () => {
     if (watchId !== null) {
       navigator.geolocation.clearWatch(watchId);
+      watchRef.current = null;
       setWatchId(null);
     }
     setIsTracking(false);
@@ -366,22 +267,16 @@ const EmergencyLocationTracker: React.FC<EmergencyLocationTrackerProps> = ({
             </div>
           </div>
 
-          {/* Map */}
-          <div className="bg-gray-900 rounded-lg overflow-hidden border border-red-600">
-            <div 
-              ref={mapRef} 
-              className="w-full h-48"
-              style={{ minHeight: '192px' }}
-            />
-            {!mapsLoaded && (
-              <div className="w-full h-48 flex items-center justify-center bg-gray-800">
-                <div className="text-center">
-                  <MapPin className="text-red-500 mx-auto mb-2\" size={32} />
-                  <p className="text-gray-400 text-sm">Loading map...</p>
-                </div>
-              </div>
-            )}
-          </div>
+          {/* Opens the phone's maps app; nothing is loaded unless tapped */}
+          <a
+            href={`https://maps.google.com/?q=${displayLocation.latitude},${displayLocation.longitude}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[48px] items-center justify-center rounded-lg border border-red-600 bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          >
+            <Navigation size={16} className="mr-2" />
+            Open in Maps
+          </a>
 
           {/* Action Buttons */}
           <div className="grid grid-cols-2 gap-3">

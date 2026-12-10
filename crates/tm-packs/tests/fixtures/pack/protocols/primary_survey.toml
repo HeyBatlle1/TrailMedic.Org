@@ -1,0 +1,78 @@
+# Fixture primary survey: question -> action -> measure -> outcome.
+[protocol]
+id = "primary_survey"
+title = "Fixture primary survey"
+version = 1
+entry = "ps_a"
+priority = 0
+
+[[node]]
+id = "ps_a"
+kind = "question"
+level = "lay"
+review = "unreviewed"
+text = "Fixture question A"
+asks = "fx.a"
+cite = [{ source = "fixture-src", locator = "Section 1" }]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "ps_act"
+  severity = "serious"
+  red_flag = "Fixture flag A"
+  add_tags = ["fx:loop"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "ps_out"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "ps_act"
+  severity = "serious"
+  add_tags = ["fx:loop"]
+
+[[node]]
+id = "ps_act"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+text = "Fixture action one"
+cite = [{ source = "fixture-src", locator = "Section 2" }, { source = "fixture-ref", locator = "p. 4" }]
+next = "ps_rate"
+bucket = "immediate"
+
+[[node]]
+id = "ps_rate"
+kind = "measure"
+level = "lay"
+review = "unreviewed"
+text = "Fixture measure: count the rate"
+asks = "fx.rate"
+unit = "per_min"
+cite = [{ source = "fixture-src", locator = "Section 3" }]
+  [[node.range]]
+  max = 9
+  label = "Low"
+  next = "ps_out"
+  severity = "critical"
+  red_flag = "Fixture rate low"
+  worst = true
+  [[node.range]]
+  min = 30.5
+  label = "High"
+  next = "ps_out"
+  severity = "critical"
+  red_flag = "Fixture rate high"
+  [[node.range]]
+  label = "Normal"
+  next = "ps_out"
+
+[[node]]
+id = "ps_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+text = "Fixture outcome: primary done"
+cite = [{ source = "fixture-src", locator = "Section 4" }]
+evacuate = "soon"

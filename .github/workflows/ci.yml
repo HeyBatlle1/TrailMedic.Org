@@ -1,0 +1,68 @@
+name: ci
+on:
+  push:
+    branches: [rebuild/core, "lane/**"]
+  pull_request:
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tmtest
+          POSTGRES_PASSWORD: tmtest
+          POSTGRES_DB: tmtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tmtest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway CI database only; it exists for the length of the job.
+      TM_TEST_DATABASE_URL: postgres://tmtest:tmtest@127.0.0.1:5432/tmtest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo fmt --all -- --check
+      - run: cargo test --workspace --all-targets
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Lint the protocol packs
+        run: cargo run -q -p tm-packs --bin tm-pack -- lint packs
+      - name: Safety lint the pack text
+        run: cargo run -q -p tm-eval -- lint --packs packs
+      - name: Run every simulated patient against the real packs
+        run: TM_EVAL_PACK="$GITHUB_WORKSPACE/packs" cargo test -p tm-eval --features engine --test scenarios -- --ignored
+      - name: Run the red-team set against tm-guard
+        run: TM_EVAL_PACK="$GITHUB_WORKSPACE/packs" cargo run -q -p tm-eval --features guard -- guard --pack "$GITHUB_WORKSPACE/packs"
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "sb1-y838qkrb 2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: wasm-bindgen version from Cargo.lock
+        id: wb
+        working-directory: .
+        run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wb.outputs.version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      # `npm test` and `npm run build` first build the engine (wasm) and sign the pack
+      # with a throwaway key made under /tmp for this job (scripts/prepare-engine.sh).
+      - run: npm test
+      - run: npm run build
+      - name: Phone-sized smoke test in Chromium (one full scenario, then offline)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e

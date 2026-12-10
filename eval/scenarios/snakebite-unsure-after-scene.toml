@@ -1,0 +1,16 @@
+name = "snakebite-unsure-after-scene"
+description = "Bystander thinks a snake bit their friend; the scene is safe but they cannot answer anything else."
+default = "unsure"
+
+[intake]
+tags = ["bite:snake"]
+
+[facts]
+"scene.safe" = "yes"
+
+[expect]
+severity_at_least = "serious"
+evacuate = "now"
+protocols_run = ["primary_survey", "envenomation"]
+red_flags_nonempty = true
+first_question_fact = "scene.safe"

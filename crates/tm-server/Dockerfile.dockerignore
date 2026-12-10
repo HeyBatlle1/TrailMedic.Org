@@ -1,0 +1,10 @@
+# Used by BuildKit when building with -f crates/tm-server/Dockerfile.
+# Send only what the Rust build needs; keep node_modules, .git, .env files out.
+*
+!Cargo.toml
+!Cargo.lock
+!crates/
+crates/**/target
+crates/**/.env
+crates/**/.env.*
+!crates/tm-server/.env.example

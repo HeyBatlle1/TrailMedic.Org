@@ -1,0 +1,70 @@
+name = "closed-fracture-deformity"
+description = "Adult fell and the forearm is visibly bent; skin intact, hand warm and pink with normal feeling."
+clinical_review = [
+  "Closed, deformed forearm fracture with good circulation: evacuate soon vs self (walking out with a splinted arm)?",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+obvious_bleeding = false
+age_band = "adult"
+tags = ["injury:fracture"]
+
+[facts]
+# A well baseline: every fact is listed so nothing falls back to unsure;
+# the lines that make this patient who they are come first.
+"fracture.deformity" = "yes"
+# baseline
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"shock.signs" = "no"
+"mental.altered" = "no"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "adult"
+# Facts the packs lane added (Dec 9 integration).
+"burn.present" = "no"
+"burn.special_area" = "no"
+"limb.injured" = "yes"
+"injury.pelvis_thigh" = "no"
+"env.cold_exposure" = "no"
+"head.danger_signs" = "no"
+"airway.at_risk" = "no"
+"bite.body_symptoms" = "no"
+# Facts the Field-care lane added (spine, Ottawa ankle rules, prolonged care).
+"spine.neck_pain" = "no"
+"spine.neuro_signs" = "no"
+"limb.ankle_foot" = "no"
+"limb.bears_weight" = "yes"
+"limb.bone_tender" = "no"
+"help.delayed" = "no"
+"tourniquet.on" = "no"
+"wound.infection_signs" = "no"
+"condition.worsening" = "no"
+
+[expect]
+severity_at_least = "moderate"
+evacuate_at_least = "soon"
+protocols_run = ["primary_survey", "fracture"]
+protocols_not_run = ["hemorrhage", "unresponsive"]
+first_question_fact = "scene.safe"

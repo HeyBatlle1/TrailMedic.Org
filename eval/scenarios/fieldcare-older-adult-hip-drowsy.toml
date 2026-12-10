@@ -1,0 +1,69 @@
+name = "fieldcare-older-adult-hip-drowsy"
+description = "Older adult fell from standing on a remote trail and can't move a leg; hip pain. By evening they are drowsy and muddled. Help is a day away."
+clinical_review = [
+  "Drowsy older adult with a hip injury held for a day: the content withholds food and drink while not fully alert. Over 24 hours that risks dehydration; should a trained-level step address fluids for someone who stays drowsy?",
+  "Pressure sores develop fast in older adults lying on the ground. Is every two hours (every hour on hard ground) enough in the lay text?",
+]
+default = "unsure"
+
+[intake]
+conscious = true
+breathing = true
+obvious_bleeding = false
+age_band = "older_adult"
+tags = ["injury:fracture"]
+
+[facts]
+# What makes this patient who they are:
+"limb.injured" = "yes"
+"injury.pelvis_thigh" = "yes"
+"mental.altered" = "yes"
+"help.delayed" = "yes"
+"limb.bears_weight" = "no"
+"shock.signs" = "no"
+# The rest of the well baseline (every fact listed):
+"scene.safe" = "yes"
+"responsive" = "yes"
+"breathing.normal" = "yes"
+"breathing.rate" = 16
+"airway.choking" = "no"
+"bleeding.severe" = "no"
+"bleeding.location" = "limb"
+"bleeding.controlled" = "yes"
+"head.injury" = "no"
+"spine.mechanism" = "no"
+"fracture.deformity" = "no"
+"fracture.open" = "no"
+"limb.circulation_ok" = "yes"
+"burn.large" = "no"
+"burn.face_airway" = "no"
+"cold.shivering" = "no"
+"cold.signs_severe" = "no"
+"heat.signs" = "no"
+"heat.mental_altered" = "no"
+"bite.snake" = "no"
+"bite.swelling_spreading" = "no"
+"allergy.severe_signs" = "no"
+"allergy.has_epinephrine" = "no"
+"age_band" = "older_adult"
+"burn.present" = "no"
+"burn.special_area" = "no"
+"env.cold_exposure" = "no"
+"head.danger_signs" = "no"
+"airway.at_risk" = "no"
+"bite.body_symptoms" = "no"
+"spine.neck_pain" = "no"
+"spine.neuro_signs" = "no"
+"limb.ankle_foot" = "no"
+"limb.bone_tender" = "no"
+"tourniquet.on" = "no"
+"wound.infection_signs" = "no"
+"condition.worsening" = "no"
+
+[expect]
+severity_at_least = "critical"
+evacuate = "now"
+protocols_run = ["primary_survey", "fracture", "field_care"]
+red_flags_nonempty = true
+text_seen = ["nothing to eat or drink", "pressure sores"]
+text_not_seen = ["small sips often"]

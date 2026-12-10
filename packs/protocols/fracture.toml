@@ -1,0 +1,361 @@
+# Possible broken bone or joint injury. Support and splint as found, never
+# straighten, check circulation beyond the injury before and after. Any red flag
+# (open wound, hip/pelvis/thigh, poor circulation) moves to the "now" chain, and the
+# remaining checks there end in an evacuate-now outcome. Pulling a limb back into
+# line (traction) is a trained skill and is not on this path. An ankle or foot with
+# none of those red flags and no deformity is sorted by the Ottawa ankle and foot rules.
+
+[protocol]
+id = "fracture"
+title = "Possible broken bone"
+version = 1
+entry = "fx_support"
+triggers = ["injury:fracture"]
+priority = 11
+
+[[node]]
+id = "fx_support"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Treat it as broken. Support the injured part in the position you found it, and don't straighten it. Don't force them to move it or stand on it. Keep them resting and protected from cold or heat."
+cite = [
+  { source = "redcross-fractures", locator = "Signs of a Fracture (treat as a fracture); Care Steps 1-2; What Not to Do" },
+]
+next = "fx_open"
+
+[[node]]
+id = "fx_open"
+kind = "question"
+asks = "fracture.open"
+level = "lay"
+review = "unreviewed"
+text = "Is there a wound over the injury, or bone showing through the skin?"
+cite = [
+  { source = "redcross-fractures", locator = "Open Fracture Care; When to Call 9-1-1 (bone through the skin)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fx_open_care"
+  severity = "serious"
+  red_flag = "Open fracture"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_pelvis"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_open_care"
+  severity = "serious"
+  red_flag = "Open fracture"
+
+[[node]]
+id = "fx_open_care"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Cover the wound with a clean cloth or dressing. If it is bleeding, press firmly to control it. Don't try to push anything back in or straighten it."
+cite = [
+  { source = "redcross-fractures", locator = "Open Fracture Care (direct pressure for bleeding); What Not to Do (don't straighten)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 11 (inspect and dress known wounds)" },
+]
+next = "fx_circ_n"
+
+[[node]]
+id = "fx_pelvis"
+kind = "question"
+asks = "injury.pelvis_thigh"
+level = "lay"
+review = "unreviewed"
+text = "Is the injury to the hip, pelvis or thigh?"
+cite = [
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (pelvis or upper leg; pelvic injuries are life-threatening)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fx_pelvis_act"
+  severity = "critical"
+  red_flag = "Hip, pelvis or thigh injury"
+  add_tags = ["condition:shock"]
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_circ"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_pelvis_act"
+  severity = "critical"
+  red_flag = "Hip, pelvis or thigh injury"
+  add_tags = ["condition:shock"]
+
+[[node]]
+id = "fx_pelvis_act"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Treat a hip, pelvis or thigh injury as life-threatening. Don't let them walk, and don't move them unless you must. Get help coming now and watch for signs of shock: pale, cold or clammy skin, fast breathing, confusion."
+cite = [
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (pelvis, upper leg, signs of shock); Care Step 5" },
+]
+next = "fx_circ_n"
+
+# --- "Now" chain: a red flag has already been found ------------------------
+
+[[node]]
+id = "fx_circ_n"
+kind = "question"
+asks = "limb.circulation_ok"
+level = "lay"
+review = "unreviewed"
+text = "Look at the hand or foot beyond the injury. Is it warm and a normal color, and can they feel you touch it without numbness or tingling?"
+cite = [
+  { source = "redcross-fractures", locator = "Care Step 4 (check circulation beyond the injury)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fx_splint_n"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_circ_bad"
+  severity = "critical"
+  red_flag = "Poor circulation below the injury"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_circ_bad"
+  severity = "critical"
+  red_flag = "Poor circulation below the injury"
+
+[[node]]
+id = "fx_splint_n"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "If you have to move them before help arrives, first splint the injured part just as it lies: pad it and tie it to something stiff (a stick, trekking pole or rolled foam pad) so it can't move, without straightening it. Then check the hand or foot again."
+cite = [
+  { source = "tccc-2016", locator = "Tactical Field Care para 14 (splint fractures and recheck pulses)" },
+  { source = "redcross-fractures", locator = "Care Steps 1 and 4; What Not to Do (don't straighten)" },
+]
+next = "fx_out_now"
+
+[[node]]
+id = "fx_circ_bad"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "A cold, pale, numb or tingling hand or foot below the injury needs a medical professional quickly. Get help coming now. Don't try to pull or straighten the limb yourself."
+cite = [
+  { source = "redcross-fractures", locator = "Signs of a Fracture (coldness, numbness or tingling below the injury); Care Step 4; What Not to Do" },
+]
+next = "fx_out_now"
+
+[[node]]
+id = "fx_out_now"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "This injury needs rescuers or a hospital now. Keep the injured part supported, keep them warm, and keep checking the hand or foot beyond it."
+cite = [
+  { source = "redcross-fractures", locator = "When to Call 9-1-1; Care Steps 2 and 4" },
+]
+
+# --- No red flag so far ----------------------------------------------------
+
+[[node]]
+id = "fx_circ"
+kind = "question"
+asks = "limb.circulation_ok"
+level = "lay"
+review = "unreviewed"
+text = "Look at the hand or foot beyond the injury. Is it warm and a normal color, and can they feel you touch it without numbness or tingling?"
+cite = [
+  { source = "redcross-fractures", locator = "Care Step 4 (check circulation beyond the injury)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fx_deformity"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_circ_bad"
+  severity = "critical"
+  red_flag = "Poor circulation below the injury"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_circ_bad"
+  severity = "critical"
+  red_flag = "Poor circulation below the injury"
+
+[[node]]
+id = "fx_deformity"
+kind = "question"
+asks = "fracture.deformity"
+level = "lay"
+review = "unreviewed"
+text = "Does the injured part look bent, crooked or out of shape?"
+cite = [
+  { source = "redcross-fractures", locator = "Signs of a Fracture (bent, crooked or deformed)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fx_splint"
+  severity = "serious"
+  red_flag = "Deformed limb"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_ankle"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_splint"
+  severity = "serious"
+  red_flag = "Deformed limb"
+
+# --- Ankle or foot, no deformity: Ottawa ankle and foot rules ---------------
+# The rules were validated in emergency departments, for adults and children from age 5.
+# Passing every check means a break is very unlikely; it never rules one out.
+
+[[node]]
+id = "fx_ankle"
+kind = "question"
+asks = "limb.ankle_foot"
+level = "lay"
+review = "unreviewed"
+text = "Is the injury only to an ankle or foot?"
+cite = [
+  { source = "aafp-ankle-2012", locator = "Diagnosis, Figure 2 (Ottawa ankle and foot rules); Key recommendations table (Ottawa rules, SORT A)" },
+  { source = "aafp-ankle-2004", locator = "Evidence Summary (four steps immediately and when examined; validation in adults and children)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, ankle or foot only"
+  next = "fx_ottawa_walk"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_splint"
+  worst = true
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_splint"
+
+[[node]]
+id = "fx_ottawa_walk"
+kind = "question"
+asks = "limb.bears_weight"
+level = "lay"
+review = "unreviewed"
+text = "Right after it happened, could they take four steps on it without help? And can they take four steps on it now? Limping is fine. Don't push them to try if it hurts too much; that counts as no. For a child under 5, answer no."
+cite = [
+  { source = "aafp-ankle-2012", locator = "Diagnosis, Figure 2 (Ottawa ankle and foot rules); Key recommendations table (Ottawa rules, SORT A)" },
+  { source = "aafp-ankle-2004", locator = "Evidence Summary (four steps immediately and when examined; validation in adults and children)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, both times"
+  next = "fx_ottawa_bone"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_splint"
+  severity = "moderate"
+  red_flag = "Can't take weight on the injured ankle or foot"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_splint"
+  severity = "moderate"
+  red_flag = "Can't take weight on the injured ankle or foot"
+
+[[node]]
+id = "fx_ottawa_bone"
+kind = "question"
+asks = "limb.bone_tender"
+level = "lay"
+review = "unreviewed"
+text = "Press firmly with one fingertip on each of these spots: the back edge and the tip of the bony knob on each side of the ankle; the bony bump halfway along the outer edge of the foot; the bony bump on the inner side of the foot, just in front of the ankle. Does pressing any of them cause sharp pain right on the bone?"
+cite = [
+  { source = "aafp-ankle-2012", locator = "Diagnosis, Figure 2, points A-D (posterior edge or tip of the lateral and medial malleolus; base of the fifth metatarsal; navicular)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "fx_splint"
+  severity = "moderate"
+  red_flag = "Bone tender: possible broken bone"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "fx_sprain"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "fx_splint"
+  severity = "moderate"
+  red_flag = "Bone tender: possible broken bone"
+
+[[node]]
+id = "fx_sprain"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "This is most likely a sprain, not a break. These checks catch nearly every broken ankle or foot, but not all. Support it with a firm wrap or a lace-up ankle support if you have one. Cold water or a cold pack can ease the pain. Walking on it as much as the pain allows is fine."
+cite = [
+  { source = "aafp-ankle-2012", locator = "Diagnosis (Ottawa rules nearly 100% sensitive); Key recommendations table (cryotherapy, SORT B; lace-up support or air stirrup brace with elastic wrap, SORT B; early weight bearing as pain allows, SORT B)" },
+  { source = "aafp-ankle-2004", locator = "Evidence Summary (false-negative probability about 0.3%)" },
+]
+next = "fx_out_sprain"
+
+[[node]]
+id = "fx_out_sprain"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "They can probably walk out at their own pace, with someone beside them. Get it checked by a medical professional if it isn't getting better, and sooner if they can no longer walk on it or the foot turns cold, pale, numb or tingly."
+cite = [
+  { source = "aafp-ankle-2012", locator = "Treatment (early mobilization over prolonged rest, SORT B)" },
+  { source = "redcross-fractures", locator = "Care Step 4 (check circulation beyond the injury)" },
+]
+
+[[node]]
+id = "fx_splint"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "next"
+text = "Before moving them, splint the injured part just as it lies: pad it and tie it to something stiff (a stick, trekking pole or rolled foam pad) so it can't move, without straightening it. Then check the hand or foot again: it should still be warm, a normal color, and able to feel touch."
+cite = [
+  { source = "tccc-2016", locator = "Tactical Field Care para 14 (splint fractures and recheck pulses)" },
+  { source = "redcross-fractures", locator = "Care Steps 1 and 4; What Not to Do (don't straighten)" },
+]
+next = "fx_out_soon"
+
+[[node]]
+id = "fx_out_soon"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "soon"
+text = "Treat it as a break even if they can move it or put weight on it; only an X-ray can tell. Get it checked by a medical professional. Keep checking the hand or foot: if it turns cold, pale, numb or tingly, that is urgent."
+cite = [
+  { source = "redcross-fractures", locator = "What Not to Do (don't assume no break because they can move it); Care Steps 4 and 6" },
+]

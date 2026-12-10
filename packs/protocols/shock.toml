@@ -1,0 +1,139 @@
+# Shock: stop bleeding, position (flat, or on the side if the airway is at risk),
+# keep warm, evacuate. Legs are not raised: see docs/CLINICAL-REVIEW.md, section B.
+
+[protocol]
+id = "shock"
+title = "Shock"
+version = 1
+entry = "sh_signs"
+triggers = ["condition:shock"]
+priority = 5
+
+[[node]]
+id = "sh_signs"
+kind = "question"
+asks = "shock.signs"
+level = "lay"
+review = "unreviewed"
+text = "Is their skin pale, gray, cold or clammy? Are they breathing fast, very thirsty, confused, or very drowsy?"
+cite = [
+  { source = "redcross-bleeding", locator = "Signs of life-threatening bleeding (signs of shock)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 7 (altered mental status, weak radial pulse)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "sh_bleeding_first"
+  severity = "critical"
+  red_flag = "Signs of shock"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "sh_watch_out"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "sh_bleeding_first"
+  severity = "critical"
+  red_flag = "Signs of shock"
+
+[[node]]
+id = "sh_bleeding_first"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Stop any heavy bleeding first, with hard pressure or a tourniquet. That matters more than anything else on this screen."
+cite = [
+  { source = "aha-fa-2024-top-things", locator = "Item 2, Bleeding" },
+  { source = "usuhs-stb", locator = "Serious bleeding on an arm or leg; Serious bleeding elsewhere" },
+]
+next = "sh_airway"
+
+[[node]]
+id = "sh_airway"
+kind = "question"
+asks = "airway.at_risk"
+level = "lay"
+review = "unreviewed"
+text = "Are they drowsy or vomiting, or will you have to leave them alone?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.2 Position for Shock, recs 1-2" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "sh_side"
+  severity = "critical"
+  red_flag = "Airway at risk"
+  [[node.answer]]
+  value = "no"
+  label = "No, they're alert and I'm staying"
+  next = "sh_flat"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "sh_side"
+  severity = "critical"
+  red_flag = "Airway at risk"
+
+[[node]]
+id = "sh_side"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Roll them onto their side so vomit can drain out and their airway stays open."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.2 Position for Shock, rec 2 (side position when the airway is at risk or they can't be watched)" },
+]
+next = "sh_warm"
+
+[[node]]
+id = "sh_flat"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Lay them flat on their back. Don't raise their legs if they were hurt in any way: a fall, a crash, or any wound."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.2 Position for Shock, rec 1 (on the back when alert); rec 3 (leg raising only considered when there is no trauma)" },
+]
+next = "sh_warm"
+
+[[node]]
+id = "sh_warm"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Keep them warm: put a pad, pack or jacket between them and the ground and cover them, head included, even if the day doesn't feel cold."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 7 (protect from hypothermia)" },
+  { source = "tccc-2016", locator = "Tactical Field Care para 8 (minimize exposure; insulated surface)" },
+]
+next = "sh_out"
+
+[[node]]
+id = "sh_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Shock can kill. They need a hospital now. While you wait, keep checking their breathing and how alert they are."
+cite = [
+  { source = "redcross-fractures", locator = "When to Call 9-1-1 (signs of shock)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.2 Position for Shock" },
+]
+
+[[node]]
+id = "sh_watch_out"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "self"
+text = "No signs of shock right now. Keep them warm and resting, and check again often for pale, cold or clammy skin, fast breathing, or confusion. If you see any of these, treat it as an emergency."
+cite = [
+  { source = "redcross-bleeding", locator = "Signs of life-threatening bleeding (signs of shock)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 7" },
+]

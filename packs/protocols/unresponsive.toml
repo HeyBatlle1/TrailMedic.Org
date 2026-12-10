@@ -1,0 +1,155 @@
+# Unresponsive: CPR when not breathing normally; side (recovery) position when
+# breathing and no spine concern; leave as found when a spine injury is possible,
+# rolling to the side only to protect the airway.
+
+[protocol]
+id = "unresponsive"
+title = "Not responding"
+version = 1
+entry = "un_breathing"
+triggers = ["condition:unresponsive"]
+priority = 3
+
+[[node]]
+id = "un_breathing"
+kind = "question"
+asks = "breathing.normal"
+level = "lay"
+review = "unreviewed"
+text = "Look at their chest and listen. Are they breathing normally? Gasping, or only an odd breath now and then, is NOT normal."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 6.1 Recognition of Cardiac Arrest, rec 1" },
+  { source = "aha-pbls-2025", locator = "Sec 7.1 rec 1 (start CPR without checking a pulse)" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes, breathing normally"
+  next = "un_spine"
+  [[node.answer]]
+  value = "no"
+  label = "No, or only gasping"
+  next = "un_cpr"
+  severity = "critical"
+  red_flag = "Not breathing normally: start CPR"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "un_cpr"
+  severity = "critical"
+  red_flag = "Not breathing normally: start CPR"
+
+[[node]]
+id = "un_cpr"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Do CPR and don't stop. Lay them on their back on firm ground. Push hard and fast in the center of the chest, 100 to 120 times a minute, letting the chest come all the way back up each time. Adult or child: push about 2 inches (5 cm) deep, using the heel of your hand with the other hand on top for an adult. Baby: push about 1.5 inches (4 cm) deep with two thumbs (hands wrapped around the chest) or one hand. If you have been taught rescue breaths and are willing, add them; for children and babies, breaths matter more. If you can't give breaths, just keep pushing. If someone else can help, swap every 2 minutes. If they are very cold, keep warming them while you do CPR."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 6.2 Lay Rescuer, recs 1 and 4; Sec 7.2 rec 4 (swap about every 2 minutes); Sec 7.3 recs 1, 3, 4" },
+  { source = "aha-pbls-2025", locator = "Sec 7.2 recs 1, 4, 6 (breaths recommended; compression-only if unable; depth one-third of chest); Sec 7.3 rec 1 (infant hand technique)" },
+  { source = "cdc-hypothermia", locator = "If the person is severely hypothermic (begin CPR, keep warming)" },
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 1" },
+]
+next = "un_out_cpr"
+
+[[node]]
+id = "un_out_cpr"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Keep CPR going until rescuers take over or they start breathing normally."
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 6.2 Lay Rescuer" },
+  { source = "cdc-hypothermia", locator = "If the person is severely hypothermic (continue until they respond or help arrives)" },
+]
+
+[[node]]
+id = "un_spine"
+kind = "question"
+asks = "spine.mechanism"
+level = "lay"
+review = "unreviewed"
+text = "Could they have hurt their neck or back: a fall from higher than their own height, a crash at speed, or diving into water?"
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, recs 5 and 8" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "un_spine_still"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+  [[node.answer]]
+  value = "no"
+  label = "No"
+  next = "un_side"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "un_spine_still"
+  severity = "serious"
+  red_flag = "Possible spine injury"
+
+[[node]]
+id = "un_side"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Roll them onto their side (the recovery position) so their airway stays clear and anything in the mouth can drain out."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 8 (recovery position for reduced alertness with normal breathing, nontraumatic cause)" },
+]
+next = "un_watch"
+
+[[node]]
+id = "un_spine_still"
+kind = "action"
+level = "lay"
+review = "unreviewed"
+bucket = "immediate"
+text = "Leave them lying as you found them while they breathe well. If they start to vomit or gurgle, or you have to leave them, roll them onto their side to keep the airway clear."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, rec 5 (leave a suspected spine injury as found); Sec 5.2 rec 2 (side position when the airway is at risk or they can't be watched)" },
+]
+next = "un_watch"
+
+[[node]]
+id = "un_watch"
+kind = "question"
+asks = "breathing.normal"
+level = "lay"
+review = "unreviewed"
+text = "Keep watching. Are they still breathing normally?"
+cite = [
+  { source = "aha-bls-adult-2025", locator = "Sec 6.1 Recognition of Cardiac Arrest, rec 1" },
+]
+  [[node.answer]]
+  value = "yes"
+  label = "Yes"
+  next = "un_out_breathing"
+  [[node.answer]]
+  value = "no"
+  label = "No, or only gasping"
+  next = "un_cpr"
+  severity = "critical"
+  red_flag = "Stopped breathing normally: start CPR"
+  [[node.answer]]
+  value = "unsure"
+  label = "Not sure"
+  next = "un_cpr"
+  severity = "critical"
+  red_flag = "Stopped breathing normally: start CPR"
+
+[[node]]
+id = "un_out_breathing"
+kind = "outcome"
+level = "lay"
+review = "unreviewed"
+evacuate = "now"
+text = "Not responding is an emergency even when they are breathing. Stay with them, keep them warm, and keep checking their breathing until help arrives. If it stops being normal, start CPR."
+cite = [
+  { source = "aha-arc-fa-2024", locator = "Sec 5.1 Positioning, recs 2, 3 and 7" },
+]
