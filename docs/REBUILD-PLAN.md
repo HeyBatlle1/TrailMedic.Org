@@ -429,7 +429,7 @@ The Field-care lane added 9 more (all unreviewed): `spine.neck_pain`,
 
 `injury:fall` is a mechanism, not a protocol; the primary survey asks about the spine.
 
-**Eval.** All 60 simulated patients pass against the real packs (`tm-eval run --pack
+**Eval.** All 73 simulated patients pass (60 in wave 1, 13 added with field care) against the real packs (`tm-eval run --pack
 packs`). CI runs pack lint, the text lint and every scenario on each push. The ankle
 sprain expects evacuate `soon` until `limb.bears_weight` is reviewed.
 
@@ -442,6 +442,50 @@ sprain expects evacuate `soon` until `limb.bears_weight` is reviewed.
 - Before any deploy (Bradlee): make the real signing key and keep it in the secrets
   manager with an offline backup; generate `TM_MASTER_KEY` with an offline backup; pick
   the passkey domain (`TM_RP_ID`); Railway Postgres; `TM_TRUSTED_PROXY_HOPS`.
+
+## As built (wave 2, merged Dec 10)
+
+**Guard (crates/tm-guard).**
+- `check(raw, &GuardContext) -> Verdict`, as specified. The forbidden-advice matcher
+  moved from tm-eval to `tm_guard::forbidden`, so the pack lint, the text lint and the
+  guard share one list. A pattern can be scoped to protocols and levels (empty = all).
+- Text is normalized before matching: full-width letters folded, Cyrillic and Greek
+  look-alikes mapped to Latin, tag characters revealed, and bidi controls rejected.
+- The red-team set (eval/guard/*.toml, 163 cases) runs in CI with
+  `tm-eval --features guard guard --pack packs`. 0 misses; 12 cases are marked
+  `known_gap` and reported as expected failures (wrong numbers inside allowed text,
+  wrong order, a plain opposite of a step). The false-reject rate on real model
+  output is not measured yet, and the word lists need clinical review.
+
+**Server `/v1/explain`.**
+- Model `claude-sonnet-5-5`, behind a `ModelClient` trait. Returns 503 when
+  `ANTHROPIC_API_KEY` is unset. Requests send `fallbacks: "default"`, so a declined
+  request is re-run on the recommended fallback model; the answer still goes through
+  tm-guard.
+- The server replays the session itself (`replay_typed`) and builds the guard context
+  from the replayed View, never from what the client says the step is.
+- Its own rate limit: one request every 3 seconds, bursts of 10, per client IP.
+- `LocalExplainer` talks to a llama.cpp server (MedGemma on a Pi or the phone, never the
+  Dell). No weights are downloaded; the HAI-DEF licence is Bradlee's call.
+
+**Field care.** Protocol `field_care` plus the Ottawa ankle/foot and spine questions
+(facts listed above). Review questions are in docs/CLINICAL-REVIEW.md section F.
+
+**Frontend (`sb1-y838qkrb 2/`).**
+- The engine runs in WASM; sessions live in IndexedDB; a service worker makes it work
+  offline; sync is off unless `VITE_TM_SERVER_URL` is set.
+- Gemini, Firebase, Supabase and Google Maps code is gone. The map became an
+  "Open in Maps" link.
+- `scripts/prepare-engine.sh` builds the WASM and signs the pack. It needs
+  `TM_PACK_SIGNING_KEY_FILE` and `VITE_TM_PACK_PUBKEY` (a mismatch fails the build;
+  a production build refuses the throwaway key). `TM_INSTALL_TOOLS=1` installs
+  wasm-pack and wasm-bindgen. A Playwright offline smoke test runs in CI.
+- Not built: asking consent before an online explain send, fetching packs from the
+  server, undo, photo capture. Sync is tested only against a mock server.
+  `npm run lint` was already failing on main.
+
+**Final PR.** Draft PR 9 (`rebuild/core -> main`) lists Bradlee's setup steps.
+Merging it deploys trailmedic.org.
 
 ## Lanes
 
